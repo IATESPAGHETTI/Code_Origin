@@ -81,6 +81,15 @@ def http():
     return _http["c"]
 
 
+def client_id(request: Request) -> str:
+    """Who is asking, for rate limiting. Behind a reverse proxy every request comes from the proxy's address,
+    so the address the proxy forwards is used when there is one."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "?"
+
+
 @app.middleware("http")
 async def guard_and_observe(request: Request, call_next):
     rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
@@ -96,7 +105,7 @@ async def guard_and_observe(request: Request, call_next):
             resp.headers["X-Request-ID"] = rid
             return resp
     if path.startswith("/api/") and request.method != "OPTIONS":
-        client = request.client.host if request.client else "?"
+        client = client_id(request)
         bucket, limit = ("ask", c["rate_ask"]) if path in ("/api/ask", "/api/ask/stream") else ("other", c["rate_other"])
         ok, retry = limiter.allow((client, bucket), limit)
         if not ok:
