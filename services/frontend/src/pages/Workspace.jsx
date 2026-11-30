@@ -16,6 +16,7 @@ async function getJson(url, init) {
 }
 const enc = encodeURIComponent;
 const same = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
+const narrow = () => window.matchMedia("(max-width: 767px)").matches;
 
 function buildTree(files) {
   const root = { dirs: new Map(), files: [], count: 0 };
@@ -203,7 +204,7 @@ export default function Workspace() {
   const [readme, setReadme] = useState(null);
   const [filter, setFilter] = useState("");
   const [open, setOpen] = useState(new Set());
-  const [showTree, setShowTree] = useState(true);
+  const [showTree, setShowTree] = useState(() => !(narrow() && new URLSearchParams(window.location.search).get("path")));
   const [copied, setCopied] = useState(false);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
@@ -262,7 +263,7 @@ export default function Workspace() {
     return q ? (data?.files ?? []).filter((f) => f.toLowerCase().includes(q)).slice(0, 200) : null;
   }, [filter, data]);
   const toggle = (p) => setOpen((cur) => { const n = new Set(cur); if (n.has(p)) n.delete(p); else n.add(p); return n; });
-  const pick = (p) => set({ path: p, tab: tab === "ask" ? "ask" : "code", repo, ref });
+  const pick = (p) => { if (narrow()) setShowTree(false); set({ path: p, tab: tab === "ask" ? "ask" : "code", repo, ref }); };
   const askRepo = data?.repo ?? repo;
   const askBranch = data?.ref ?? ref;
   const threadKey = [askRepo.toLowerCase(), askBranch, path].join("\n");
@@ -300,7 +301,7 @@ export default function Workspace() {
   const crumbs = path ? path.split("/") : [];
 
   return (
-    <div className="flex h-[calc(100vh-112px)] min-h-[560px] flex-col gap-3">
+    <div className="flex h-[calc(100dvh-88px)] min-h-[480px] flex-col gap-3 md:h-[calc(100vh-112px)] md:min-h-[560px]">
       {/* ---------------- toolbar */}
       <div className="panel !rounded-2xl !p-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -335,7 +336,8 @@ export default function Workspace() {
       <div className="flex min-h-0 flex-1 gap-3">
         {/* ---------------- file tree */}
         {showTree && (
-          <aside className="panel !rounded-2xl flex w-72 shrink-0 flex-col !p-2.5" aria-label="Files">
+          <aside className="panel !rounded-2xl flex w-full shrink-0 flex-col !p-2.5 md:w-72" aria-label="Files">
+            <button type="button" className="btn-primary mb-2 justify-center md:hidden" onClick={() => setShowTree(false)}>{path ? "Back to the file" : "Show overview, graph and ask"}</button>
             <div className="relative mb-2">
               <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 muted" />
               <input ref={searchRef} className="input !py-2 !pl-9" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find a file ( / )" aria-label="Find a file" />
@@ -356,15 +358,15 @@ export default function Workspace() {
         )}
 
         {/* ---------------- main pane */}
-        <section className="panel !rounded-2xl flex min-w-0 flex-1 flex-col !p-0">
+        <section className={`panel !rounded-2xl min-w-0 flex-1 flex-col !p-0 ${showTree ? "hidden md:flex" : "flex"}`}>
           <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2" style={{ borderColor: "var(--line)" }}>
-            <button type="button" className="rounded-lg p-1.5 muted hover:bg-black/5" onClick={() => setShowTree((s) => !s)} aria-label={showTree ? "Hide files (focus)" : "Show files"} title={showTree ? "Focus: hide the file list" : "Show the file list"}>
-              {showTree ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+            <button type="button" className="flex items-center rounded-lg p-1.5 muted hover:bg-black/5" onClick={() => setShowTree((s) => !s)} aria-label={showTree ? "Hide files (focus)" : "Show files"} title={showTree ? "Focus: hide the file list" : "Show the file list"}>
+              {showTree ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}<span className="ml-1 text-sm font-medium md:hidden">Files</span>
             </button>
-            <div className="flex gap-1" role="tablist">
+            <div className="flex min-w-0 max-w-full gap-1 overflow-x-auto" role="tablist">
               {[["overview", "Overview"], ["code", "Code"], ["graph", "Commit graph"], ["ask", "Ask from workspace"]].map(([k, name]) => (
                 <button key={k} type="button" role="tab" aria-selected={tab === k} disabled={k === "code" && !path} onClick={() => set({ tab: k, repo, ref })}
-                  className="rounded-full px-3 py-1 text-sm font-medium transition disabled:opacity-40" style={tab === k ? { background: "var(--accent)", color: "#fff" } : undefined}>{name}</button>
+                  className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium transition disabled:opacity-40" style={tab === k ? { background: "var(--accent)", color: "#fff" } : undefined}>{name}</button>
               ))}
             </div>
             {tab === "code" && file.data && (

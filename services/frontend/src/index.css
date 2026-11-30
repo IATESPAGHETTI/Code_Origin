@@ -204,3 +204,15 @@ h1, h2, h3 { letter-spacing: -0.035em; }
 ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); border-radius: 999px; }
 .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .animate-fade-in { animation: scale-in .25s cubic-bezier(.2,.8,.2,1) both; }
+
+/* phones */
+@media (max-width: 767px) {
+  /* wide tables scroll sideways inside their own box instead of stretching the page (code listings handle this already) */
+  main table:not(.mono) { display: block; max-width: 100%; overflow-x: auto; }
+  main .grid > * { min-width: 0; }
+  main pre { max-width: 100%; overflow-x: auto; }
+  main select { max-width: 100%; }
+  main h1, main p, main li, main a { overflow-wrap: anywhere; }
+  /* stops iPhones zooming in when a box is tapped */
+  input, select, textarea { font-size: 16px !important; }
+}

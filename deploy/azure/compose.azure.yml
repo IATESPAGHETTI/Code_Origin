@@ -24,9 +24,31 @@ services:
       dockerfile: deploy/azure/web.Dockerfile
     container_name: platform-web
     restart: unless-stopped
-    ports: ["5173:80"]
     mem_limit: 64m
     cpus: 0.5
 
+  # the public front door (Caddyfile): https on 443, http redirected
+  https:
+    image: caddy:2.8-alpine
+    container_name: platform-https
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "5173:5173"]
+    environment:
+      SITE_HOST: ${SITE_HOST:?set SITE_HOST in platform/.env, e.g. name.region.cloudapp.azure.com}
+      SITE_IP: ${SITE_IP:?set SITE_IP in platform/.env}
+    volumes:
+      - ${APP_DIR}/deploy/azure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [default, codeorigin]
+    mem_limit: 128m
+    cpus: 0.5
+
+  # every visitor now arrives through the front door, so they share one request allowance
+  gateway:
+    environment:
+      RATE_LIMIT_ASK_PER_MIN: "60"
+      RATE_LIMIT_OTHER_PER_MIN: "1500"
+
 volumes:
   ollama-data:
+  caddy-data:

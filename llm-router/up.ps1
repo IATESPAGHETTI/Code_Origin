@@ -17,4 +17,4 @@ $gpu = @()  # index on the NVIDIA graphics card when there is one; set $env:RAG_
 if ($env:RAG_GPU -ne "false" -and (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { $gpu = @("-f", "$PSScriptRoot\compose.gpu.yml") }
 docker compose --project-directory $Platform --env-file "$Platform\.env" --env-file "$PSScriptRoot\.env" --env-file "$root\github-sync\.env" `
   -f "$Platform\docker-compose.yml" -f "$Platform\docker-compose.override.yml" -f "$PSScriptRoot\compose.yml" @gpu `
-  --profile bot up -d --build --no-deps jaeger llm-router github-sync discord-bot prometheus grafana insights changeguard-llm llm rag
+  --profile bot up -d --build --no-deps jaeger llm-router github-sync discord-bot prometheus grafana insights bridge changeguard-git changeguard-llm llm rag

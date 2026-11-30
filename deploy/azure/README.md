@@ -18,7 +18,7 @@ address only.
 ```bash
 az network nsg rule create -g changeguard-rg --nsg-name changeguard-vmNSG -n allow-my-address --priority 100 \
   --access Allow --protocol Tcp --direction Inbound --source-address-prefixes <your-address>/32 \
-  --destination-port-ranges 22 5173 8100 8200 8300 8400 8500 16686 3005 9095
+  --destination-port-ranges 22 80 5173 8100 8200 8300 8400 8500 16686 3005 9095
 ```
 
 When your address changes, update it:
@@ -34,7 +34,12 @@ az network nsg rule update -g changeguard-rg --nsg-name changeguard-vmNSG -n all
 3. Create `~/app/platform/.env` (`GITHUB_TOKEN`, `CORS_ORIGINS=http://<vm-address>:5173`) and
    `~/app/llm-router/.env` (`DEEPSEEK_API_KEY`, `LLM_PROVIDER=deepseek`, optional `LANGFUSE_*`). Never commit them.
 4. `bash ~/app/deploy/azure/up.sh` (builds one image at a time; the first run takes a while).
-5. Open `http://<vm-address>:5173`, add the repository in Code Workspace and make it active.
+The site is served over https by Caddy, so the VM needs a name (certificates are not issued for bare addresses): set
+   `SITE_HOST=<label>.<region>.cloudapp.azure.com` and `SITE_IP=<vm-address>` in `platform/.env`, and allow ports 80 and 443.
+
+5. Free name: `az network public-ip update -g changeguard-rg -n changeguard-vmPublicIP --dns-name <label>`, and add
+   `http://<label>.<region>.cloudapp.azure.com` to `CORS_ORIGINS`.
+6. Open the site (port 80), add the repository in Code Workspace and make it active.
 
 ## Differences from the laptop
 

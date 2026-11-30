@@ -115,6 +115,29 @@ services:
     build:
       context: ${DISCORD_BOT_DIR:?run llm-router/up.ps1 or up.sh}
 
+  # Same bridge as platform/bridge, built from bridge/ here: switching to an already indexed repository keeps its index.
+  bridge:
+    build:
+      context: ${LLM_ROUTER_DIR}/../bridge
+
+  # "Run CI" runs pytest inside this service, and the tests of FastAPI projects need httpx, which the original image lacks.
+  # git also refuses to work in the shared repository folder when another system user owns it (seen on a fresh Linux VM).
+  changeguard-git:
+    build:
+      dockerfile_inline: |
+        FROM python:3.11-slim
+        WORKDIR /app
+        RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+        COPY requirements.txt .
+        RUN pip install --no-cache-dir -r requirements.txt httpx==0.27.2
+        COPY . .
+        EXPOSE 8008
+        CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8008"]
+    environment:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /repo
+
   # CodeOrigin's search service was killed by its 640 MB limit while indexing; every "use this repository" re-indexes.
   rag:
     mem_limit: 1280m

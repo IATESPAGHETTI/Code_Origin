@@ -10,4 +10,4 @@ if [ "${RAG_GPU:-true}" != "false" ] && command -v nvidia-smi >/dev/null 2>&1; t
 export LLM_ROUTER_DIR="$HERE" GITHUB_SYNC_DIR="$ROOT/github-sync" DISCORD_BOT_DIR="$ROOT/discord-bot" INSIGHTS_DIR="$ROOT/insights" MSYS_NO_PATHCONV=1
 docker compose --project-directory "$PLATFORM" --env-file "$PLATFORM/.env" --env-file "$HERE/.env" --env-file "$ROOT/github-sync/.env" \
   -f "$PLATFORM/docker-compose.yml" -f "$PLATFORM/docker-compose.override.yml" -f "$HERE/compose.yml" ${GPU[@]+"${GPU[@]}"} \
-  --profile bot up -d --build --no-deps jaeger llm-router github-sync discord-bot prometheus grafana insights changeguard-llm llm rag
+  --profile bot up -d --build --no-deps jaeger llm-router github-sync discord-bot prometheus grafana insights bridge changeguard-git changeguard-llm llm rag

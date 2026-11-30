@@ -1,0 +1,31 @@
+# One https address for the website and every service it calls. Caddy gets and renews the certificate itself.
+{$SITE_HOST} {
+	handle_path /svc/bridge/* {
+		reverse_proxy bridge:8300 {
+			flush_interval -1
+		}
+	}
+	handle_path /svc/changeguard/* {
+		reverse_proxy changeguard-gateway:8000
+	}
+	handle_path /svc/codeorigin/* {
+		reverse_proxy codeorigin-gateway:8200 {
+			flush_interval -1
+		}
+	}
+	handle_path /svc/insights/* {
+		reverse_proxy insights:8500
+	}
+	handle_path /svc/router/* {
+		reverse_proxy llm-router:8400
+	}
+	handle {
+		encode gzip
+		reverse_proxy web-ui:80
+	}
+}
+
+# earlier links keep working
+http://{$SITE_HOST}:5173, http://{$SITE_IP}, http://{$SITE_IP}:5173 {
+	redir https://{$SITE_HOST}{uri}
+}

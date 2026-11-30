@@ -68,7 +68,7 @@ export default function CommitGraph({ repo, limit = 40, height = 440, compact = 
               className="absolute right-0 flex items-center gap-2 rounded-lg px-2 text-sm hover:bg-black/[0.04]"
               style={{ left: width + 4, top: c.row * ROW + 2, height: ROW - 4, background: fresh.has(c.sha) ? "rgba(48,180,85,.12)" : undefined }}>
               {c.branches.slice(0, compact ? 1 : 2).map((b) => (
-                <span key={b} className="max-w-[9rem] shrink-0 truncate rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold" style={{ background: `${color(c.lane)}1f`, color: color(c.lane) }}>{b}</span>
+                <span key={b} className="max-w-[5rem] sm:max-w-[9rem] shrink-0 truncate rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold" style={{ background: `${color(c.lane)}1f`, color: color(c.lane) }}>{b}</span>
               ))}
               <span className="min-w-0 flex-1 truncate">{c.message}</span>
               {!compact && <span className="hidden shrink-0 text-xs muted md:inline">{c.author}</span>}

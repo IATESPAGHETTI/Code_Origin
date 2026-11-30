@@ -133,6 +133,7 @@ A small read-only service, `insights/` (port 8500), feeds these. `llm-router\up.
 |---|---|
 | `/changeguard/repository` (Code Workspace) | Pick a repository and branch, browse folders or press `/` to find a file, read it with line numbers, see its last changes. **Add repository** takes any GitHub link; **Set as active** moves pull-request analysis and questions to it (about 2 minutes, because the history index is rebuilt) |
 | Ask from workspace (tab) | Click any file on the left to select it, then ask. Each file keeps its own conversation. Sends that file (first 14,000 characters, credential-shaped strings masked) to the active model; works for any listed repository and branch. **Ask why it changed** opens CodeOrigin's history question |
+| Repository to analyse and test | A selector on ChangeGuard's Overview, Pull Requests, Assistant, Tests and CI pages. Switching takes up to a minute or two; an already indexed history is reused (`bridge/`) |
 | Commit graph | Workspace, Dashboard, ChangeGuard Overview and Pull Requests, CodeOrigin. Re-reads the repository every 15 seconds |
 | CI/CD (Dashboard and `/changeguard/ci`) | GitHub Actions runs: passed, failed, the failed step and log lines, and an on-request plain-English explanation |
 | Telemetry (Dashboard) | Model calls, latency, tokens, estimated cost, errors, services and guardrail counts, every 3 seconds, with links to the tools below |

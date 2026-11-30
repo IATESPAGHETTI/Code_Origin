@@ -253,7 +253,9 @@ export default function PullRequestDetail() {
                 </div>
               ))
             ) : (
-              <div className="text-sm text-muted">No tests generated yet.</div>
+              <div className="text-sm text-muted">{!tests ? "No tests generated yet."
+                : pr.changed_files.length === 0 ? "Nothing to test: this pull request has no changed files (usually because it is already merged). Choose a repository with an open pull request."
+                : "No tests could be generated from these changes. Test generation works on changed code, not on documents or settings files."}</div>
             )}
           </Section>
 

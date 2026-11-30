@@ -172,8 +172,9 @@ async def select_repo(repo: str, member) -> str:
     except Exception as exc:
         return f"Could not select `{repo}`: {exc}"
     note = ("\nProblems: " + "; ".join(r["errors"])) if r["errors"] else ""
-    return (f"Active repo is now **{r['repo']}**. ChangeGuard is loading its PRs and CodeOrigin is ingesting its "
-            f"history (this can take a few minutes). Both sites switch automatically.{note}")
+    history = ("CodeOrigin already has its history indexed." if (r.get("codeorigin") or {}).get("reused")
+               else "CodeOrigin is ingesting its history (this can take a few minutes).")
+    return f"Active repo is now **{r['repo']}**. ChangeGuard is loading its PRs. {history} Both sites switch automatically.{note}"
 
 
 @tree.command(description="Set the active GitHub repo for ChangeGuard and CodeOrigin")
