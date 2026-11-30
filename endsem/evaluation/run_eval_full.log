@@ -1,0 +1,87 @@
+Resuming: 6 items already done
+=== Q07 [code_retrieval] ===
+  llama2: 44.34s, 291 chars
+  codellama:7b: 76.6s, 683 chars
+  starcoder2:3b: 24.04s, 2157 chars
+=== Q08 [code_retrieval] ===
+  llama2: 116.08s, 416 chars
+  codellama:7b: 147.1s, 543 chars
+  starcoder2:3b: 107.23s, 1922 chars
+=== Q09 [dependency_understanding] ===
+  llama2: 95.28s, 947 chars
+  codellama:7b: 92.94s, 780 chars
+  starcoder2:3b: 36.74s, 2020 chars
+=== Q10 [dependency_understanding] ===
+  llama2: 44.51s, 328 chars
+  codellama:7b: 48.92s, 687 chars
+  starcoder2:3b: 15.96s, 1 chars
+=== Q11 [dependency_understanding] ===
+  llama2: 48.61s, 883 chars
+  codellama:7b: 58.61s, 748 chars
+  starcoder2:3b: 23.7s, 2409 chars
+=== Q12 [bug_analysis] ===
+  llama2: 62.87s, 968 chars
+  codellama:7b: 59.14s, 820 chars
+  starcoder2:3b: 23.81s, 886 chars
+=== Q13 [bug_analysis] ===
+  llama2: 49.45s, 843 chars
+  codellama:7b: 44.54s, 574 chars
+  starcoder2:3b: 17.99s, 86 chars
+=== Q14 [bug_analysis] ===
+  llama2: 41.66s, 659 chars
+  codellama:7b: 51.2s, 852 chars
+  starcoder2:3b: 20.21s, 1726 chars
+=== Q15 [rag_documentation] ===
+  llama2: 50.59s, 1023 chars
+  codellama:7b: 41.1s, 463 chars
+  starcoder2:3b: 21.05s, 2173 chars
+=== Q16 [rag_documentation] ===
+  llama2: 44.21s, 617 chars
+  codellama:7b: 35.95s, 173 chars
+  starcoder2:3b: 22.5s, 2114 chars
+=== Q17 [rag_documentation] ===
+  llama2: 37.13s, 354 chars
+  codellama:7b: 51.17s, 1057 chars
+  starcoder2:3b: 20.75s, 2056 chars
+=== Q18 [code_generation] ===
+  llama2: 52.89s, 1224 chars
+  codellama:7b: 42.92s, 631 chars
+  starcoder2:3b: 20.77s, 175 chars
+=== Q19 [code_generation] ===
+  llama2: 73.1s, 1994 chars
+  codellama:7b: 49.37s, 938 chars
+  starcoder2:3b: 20.47s, 2190 chars
+=== Q20 [code_generation] ===
+  llama2: 52.38s, 1278 chars
+  codellama:7b: 48.08s, 986 chars
+  starcoder2:3b: 15.68s, 457 chars
+=== Q21 [code_generation] ===
+  llama2: 73.7s, 1894 chars
+  codellama:7b: 42.48s, 575 chars
+  starcoder2:3b: 20.03s, 1861 chars
+=== Q22 [refactoring] ===
+  llama2: 42.3s, 796 chars
+  codellama:7b: 42.39s, 685 chars
+  starcoder2:3b: 15.93s, 339 chars
+=== Q23 [refactoring] ===
+  llama2: 39.12s, 712 chars
+  codellama:7b: 42.7s, 766 chars
+  starcoder2:3b: 20.22s, 1592 chars
+=== Q24 [refactoring] ===
+  llama2: 38.39s, 523 chars
+  codellama:7b: 40.99s, 511 chars
+  starcoder2:3b: 18.52s, 322 chars
+=== Q25 [repo_level_understanding] ===
+  llama2: 50.36s, 1113 chars
+  codellama:7b: 50.37s, 1054 chars
+  starcoder2:3b: 20.77s, 2196 chars
+=== Q26 [repo_level_understanding] ===
+  llama2: 46.02s, 875 chars
+  codellama:7b: 53.61s, 1246 chars
+  starcoder2:3b: 20.26s, 2261 chars
+=== Q27 [repo_level_understanding] ===
+  llama2: 59.57s, 1612 chars
+  codellama:7b: 65.6s, 1850 chars
+  starcoder2:3b: 20.42s, 1877 chars
+
+Wrote C:\Users\ASUS\Desktop\IDT_FULL\endsem\evaluation\results.json

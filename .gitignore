@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+.DS_Store
+
+# local secrets for the LLM router
+llm-router/.env
+github-sync/.env

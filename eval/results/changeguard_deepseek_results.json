@@ -1,0 +1,1017 @@
+{
+  "models": [
+    "cloud"
+  ],
+  "items": [
+    {
+      "id": "Q01",
+      "category": "code_explanation",
+      "task": "code_qa",
+      "question": "What does the authenticate() function in services/auth/middleware.py do?",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "It reads the Authorization header, requires a 'Bearer ' prefix, decodes the token via _decode_token, raises AuthError if missing/invalid/expired, otherwise attaches the user to request.context and returns the user.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0518,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "## `authenticate()` \u2014 behavior\n\nLocated at `services/auth/middleware.py 36-56`, the function validates the request's bearer token and returns the resolved user context. Step by step:\n\n1. **Reads the header** \u2014 pulls `Authorization` from `request.headers` (defaulting to `\"\"`). If it doesn't start with `\"Bearer \"`, it raises `AuthError(\"Missing bearer token\")`. (`services/auth/middleware.py 36-56`)\n2. **Extracts the token** \u2014 `header.split(\" \", 1)[1]`, i.e. everything after the first space. (`services/auth/middleware.py 36-56`)\n3. **Decodes it** \u2014 delegates to `_decode_token(token)`, which looks the token up in the `_VALID_TOKENS` map and returns `None` when absent. (`services/auth/middleware.py 23-33`)\n4. **Rejects unknown tokens** \u2014 if `_decode_token` returns `None`, raises `AuthError(\"Invalid token\")`. (`services/auth/middleware.py 36-56`)\n5. **Checks expiry** \u2014 reads the `expires_at` claim; if it is not `None` and is less than `time.time()`, raises `AuthError(\"Token expired\")`. Tokens without an `expires_at` claim are effectively treated as non-expiring here. (`services/auth/middleware.py 36-56`)\n6. **Populates request context** \u2014 on success sets `request.context[\"user\"] = user` and `request.context[\"authenticated_at\"] = time.time()`, then returns the `user` dict. (`services/auth/middleware.py 36-56`)\n\nIts docstring summarizes this as: \"Validate the Authorization header and return the user context. Raises AuthError if the token is missing, invalid, or expired.\" (`services/auth/middleware.py 36-56`)\n\n## Caveats visible in the context\n\n- **Expiry semantics are inconsistent.** `_decode_token`'s docstring says expiry \"is derived from an `issued_at` marker if present, otherwise the token is treated as non-expiring,\" yet `authenticate()` only inspects an `expires_at` claim. (`services/auth/middleware.py 23-33`, `services/auth/middleware.py 36-56`)\n- **No failure differentiation.** Per the architecture notes, any token not in `_VALID_TOKENS` is simply \"invalid\" \u2014 malformed, expired, and revoked tokens aren't distinguished \u2014 and callers in `services/api/routes.py` don't handle expiry at all. (`docs/architecture.md 15-20`)\n- **Callers.** `get_profile` and `list_invoices` in `services/api/routes.py` call `authenticate()` directly; `delete_account` is instead wrapped with `@require_role(\"admin\")`, which is exposed by the same middleware module. (`docs/architecture.md 5-14`)\n- **Test coverage.** `tests/auth/test_middleware.py` contains the unit tests, e.g. `test_authenticate_missing_header` asserts `AuthError` is raised for a request with no headers. (`tests/auth/test_middleware.py 24-27`, `docs/architecture.md 5-14`)",
+          "output_chars": 2655,
+          "approx_tokens": 664,
+          "elapsed_seconds": 5.17,
+          "wall_seconds": 5.18,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q02",
+      "category": "code_explanation",
+      "task": "code_qa",
+      "question": "What does require_role() do and how is it used?",
+      "expected_files": [
+        "services/auth/middleware.py",
+        "services/api/routes.py"
+      ],
+      "gold_answer": "It is a decorator factory that wraps a route handler, calls authenticate(), and raises AuthError(403) unless the user's role matches the required role or the user is admin. Used as @require_role(\"admin\") on delete_account in routes.py.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0297,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "services/api/routes.py",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "## What `require_role()` does\n\n`require_role(role)` is a **decorator factory** for route-level access control, defined in `services/auth/middleware.py 59-71`:\n\n1. It takes a single argument, the `role` name to require.\n2. It returns a `decorator` that wraps the route `handler` in a `wrapped(request, *args, **kwargs)` function.\n3. On each call, `wrapped` first calls `authenticate(request)` to resolve the user.\n4. It then enforces the check `user[\"role\"] != role and user[\"role\"] != \"admin\"` \u2014 i.e. the request is allowed if the user's role matches the required role **or** the user is an `admin` (admins implicitly satisfy any role requirement).\n5. On failure it raises `AuthError(\"Forbidden\", status_code=403)` (`services/auth/middleware.py 59-71`). `AuthError` defaults to status 401 but here is explicitly constructed with 403 (`services/auth/middleware.py 17-20`).\n6. On success it delegates to the original handler: `return handler(request, *args, **kwargs)`.\n\nNote that `wrapped` itself does not attach the user to the request \u2014 that happens inside `authenticate()`, which per `docs/architecture.md 5-14` \"validates bearer tokens, attaches the resolved user to `request.context`\".\n\n## How it is used\n\nIt is applied as a route decorator with the required role as the argument. The only usage shown in the provided context is `delete_account`, which is wrapped with `@require_role(\"admin\")` (`docs/architecture.md 5-14`).\n\nFor contrast, the same doc states that `get_profile` and `list_invoices` call `authenticate()` directly instead of being wrapped \u2014 e.g. `get_profile` does its own `authenticate(request)` call and returns the user's `user_id` and `role` (`services/api/routes.py 9-11`, `docs/architecture.md 5-14`).\n\nThe context does not include the source of `delete_account` or any test that exercises `require_role`, so I can't confirm its exact behavior beyond the middleware implementation and the architecture note above.",
+          "output_chars": 1939,
+          "approx_tokens": 485,
+          "elapsed_seconds": 4.6,
+          "wall_seconds": 4.61,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q03",
+      "category": "code_explanation",
+      "task": "code_qa",
+      "question": "What does _decode_token() do and why was it split out of authenticate()?",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "It looks up the raw token in _VALID_TOKENS and returns the claims dict or None. It was factored out so the (future) refresh-token flow can reuse token parsing.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0297,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "**What `_decode_token()` does**\n\nPer its implementation and docstring in `services/auth/middleware.py 23-33`, `_decode_token(token)` takes a bearer token string and returns the associated user/claims object. In practice it does a single dictionary lookup: it fetches `_VALID_TOKENS.get(token)` and returns that value, or returns `None` if the token isn't present in the `_VALID_TOKENS` map (`services/auth/middleware.py 30-33`). So the \"decoded\" claims are whatever user record is stored against that token.\n\n**Why it was split out of `authenticate()`**\n\nThe docstring states it was \"Refactored out of authenticate() so token parsing can be reused by the (future) refresh-token flow\" (`services/auth/middleware.py 23-27`).\n\n**One inconsistency worth flagging**\n\nThe docstring also claims that \"Expiry is derived from an issued_at marker if present, otherwise the token is treated as non-expiring\" (`services/auth/middleware.py 26-28`), but the function body contains no expiry logic at all \u2014 it only does the `_VALID_TOKENS` lookup (`services/auth/middleware.py 30-33`). The actual expiry check lives in `authenticate()`, which reads `user.get(\"expires_at\")` and raises `AuthError(\"Token expired\")` when it is in the past (`services/auth/middleware.py 47-49`). Note also that the check keys off `expires_at`, not an `issued_at` marker as the docstring suggests. Separately, `docs/architecture.md 15-20` notes there's currently no distinction between malformed, expired, and revoked tokens.",
+          "output_chars": 1489,
+          "approx_tokens": 372,
+          "elapsed_seconds": 3.01,
+          "wall_seconds": 3.02,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q04",
+      "category": "code_retrieval",
+      "task": "code_qa",
+      "question": "Which file handles student/user authentication in this codebase?",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "services/auth/middleware.py",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.028,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py",
+          "docs/architecture.md",
+          "README.md",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "**`services/auth/middleware.py`** is the file that handles authentication.\n\n- It contains `authenticate(request)`, which validates the `Authorization: Bearer` header, decodes the token via `_decode_token`, rejects missing/invalid/expired tokens with `AuthError`, then attaches the resolved user to `request.context` and returns it (`services/auth/middleware.py 36-56`).\n- Per the architecture overview, this middleware \"validates bearer tokens, attaches the resolved user to `request.context`, and exposes `require_role` for route-level access control\" (`docs/architecture.md 5-14`).\n- Route handlers in `services/api/routes.py` call `authenticate()` directly (`get_profile`, `list_invoices`) or use `@require_role(\"admin\")` (`delete_account`) (`docs/architecture.md 5-14`).\n- Unit tests for this behavior live in `tests/auth/test_middleware.py` (e.g., `test_authenticate_valid_token` at `tests/auth/test_middleware.py 17-21`).\n\nNote: the retrieved context doesn't mention \"student\" authentication specifically \u2014 the only authentication concept described is the generic user/bearer-token flow in `services/auth/middleware.py`.",
+          "output_chars": 1126,
+          "approx_tokens": 282,
+          "elapsed_seconds": 2.46,
+          "wall_seconds": 2.47,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q05",
+      "category": "code_retrieval",
+      "task": "code_qa",
+      "question": "Where is authentication middleware applied to incoming requests?",
+      "expected_files": [
+        "services/auth/middleware.py",
+        "services/api/routes.py"
+      ],
+      "gold_answer": "authenticate() is called directly inside get_profile, list_invoices, and refresh_session in services/api/routes.py, and indirectly inside require_role's wrapper for delete_account.",
+      "retrieval": {
+        "precision_at_5": 0.5,
+        "retrieval_latency_s": 0.0266,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "The retrieved context does not show any app-level or global middleware registration (e.g., a `middleware(...)` / `app.use(...)` call) that would apply authentication to all incoming requests. Instead, authentication is applied per route in `services/api/routes.py`:\n\n- `get_profile` and `list_invoices` call `authenticate()` directly, as stated in `docs/architecture.md 5-14`.\n- `delete_account` is wrapped with `@require_role(\"admin\")`, per `docs/architecture.md 5-14`.\n- The `authenticate()` function in `services/auth/middleware.py 36-56` is what validates the `Authorization` header, raises `AuthError` on missing/invalid/expired tokens, and attaches the resolved user to `request.context[\"user\"]` (plus `authenticated_at`).\n- `require_role` is described as being exposed by `services/auth/middleware.py` for \"route-level access control\" (`docs/architecture.md 5-14`), i.e., applied per route rather than globally.\n\nSo, based on the provided context, authentication is applied at the route-handler level in `services/api/routes.py` \u2014 not documented anywhere as blanket middleware over all incoming requests.",
+          "output_chars": 1111,
+          "approx_tokens": 278,
+          "elapsed_seconds": 3.15,
+          "wall_seconds": 3.16,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q06",
+      "category": "code_retrieval",
+      "task": "code_qa",
+      "question": "Which route requires the admin role?",
+      "expected_files": [
+        "services/api/routes.py"
+      ],
+      "gold_answer": "delete_account, via the @require_role(\"admin\") decorator.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0339,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "services/api/routes.py",
+          "tests/auth/test_middleware.py",
+          "services/api/routes.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "**`delete_account`** requires the admin role.\n\nPer `docs/architecture.md` (lines 5-14), `services/api/routes.py` contains the HTTP route handlers, and among them `delete_account` is wrapped with `@require_role(\"admin\")`, while `get_profile` and `list_invoices` call `authenticate()` directly without that decorator.\n\nThe decorator itself is defined in `services/auth/middleware.py` (lines 59-71): `require_role(role)` rejects requests with a 403 `AuthError` unless the authenticated user's role matches the required role \u2014 or is `\"admin\"`, which is always allowed.",
+          "output_chars": 564,
+          "approx_tokens": 141,
+          "elapsed_seconds": 1.64,
+          "wall_seconds": 1.64,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q07",
+      "category": "code_retrieval",
+      "task": "code_qa",
+      "question": "What is the token expiry TTL constant and where is it defined?",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "TOKEN_TTL_SECONDS = 3600, defined at module level in services/auth/middleware.py.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0278,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "services/api/routes.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "The retrieved context does not contain a token expiry TTL constant or its definition.\n\nWhat the context does show about expiry:\n\n- `authenticate()` in `services/auth/middleware.py` (lines 36-56) checks `user.get(\"expires_at\")` against `time.time()` and raises `AuthError(\"Token expired\")` \u2014 but no TTL constant or value is defined there or anywhere else in the provided snippets.\n- `_decode_token()` in `services/auth/middleware.py` (lines 23-33) only looks up the token in `_VALID_TOKENS`; the docstring notes expiry is \"derived from an issued_at marker if present, otherwise the token is treated as non-expiring,\" again with no constant.\n- `services/api/routes.py` (lines 24-31) refers to an \"intended TTL\" only in a comment.\n- `docs/architecture.md` (lines 15-20) discusses expiry behavior conceptually but defines no TTL value.\n\nSo the TTL constant is not present in the retrieved context \u2014 I can't identify its name or location without guessing.",
+          "output_chars": 950,
+          "approx_tokens": 238,
+          "elapsed_seconds": 2.02,
+          "wall_seconds": 2.05,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q08",
+      "category": "code_retrieval",
+      "task": "code_qa",
+      "question": "Which tests exist for the authenticate function?",
+      "expected_files": [
+        "tests/auth/test_middleware.py"
+      ],
+      "gold_answer": "test_authenticate_valid_token and test_authenticate_missing_header in tests/auth/test_middleware.py.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0402,
+        "retrieved_files": [
+          "tests/auth/test_middleware.py",
+          "tests/auth/test_middleware.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "Based on the retrieved context, two tests for `authenticate` are shown, both in `tests/auth/test_middleware.py`:\n\n1. **`test_authenticate_valid_token`** (`tests/auth/test_middleware.py` 17-21) \u2014 passes a `Bearer tok_admin_123` header, then asserts the resolved user has `role == \"admin\"` and that `req.context[\"user\"][\"user_id\"] == \"u1\"`.\n\n2. **`test_authenticate_missing_header`** (`tests/auth/test_middleware.py` 24-27) \u2014 constructs a `FakeRequest` with no headers and asserts that `authenticate(req)` raises `AuthError`.\n\nNote that `docs/architecture.md` (5-14) only describes `tests/auth/test_middleware.py` generically as \"unit tests for the auth middleware,\" so the provided context does not show whether additional tests exist beyond these two excerpts.",
+          "output_chars": 760,
+          "approx_tokens": 190,
+          "elapsed_seconds": 1.87,
+          "wall_seconds": 1.88,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q09",
+      "category": "dependency_understanding",
+      "task": "code_qa",
+      "question": "Which files/modules import services.auth.middleware, and would break if its function signatures changed?",
+      "expected_files": [
+        "services/api/routes.py"
+      ],
+      "gold_answer": "services/api/routes.py imports authenticate, require_role, and AuthError from services.auth.middleware.",
+      "retrieval": {
+        "precision_at_5": 0.0,
+        "retrieval_latency_s": 0.0277,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "README.md",
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "The provided context does not include an import graph or any `import` statements, so I can't give a definitive list of files that import `services.auth.middleware`.\n\nWhat the context does support (indirectly):\n\n- `services/api/routes.py` uses the middleware's API: `get_profile` and `list_invoices` call `authenticate()` directly, and `delete_account` is decorated with `@require_role(\"admin\")` \u2014 both of which are defined in `services/auth/middleware.py` per the module overview (docs/architecture.md 5-14). So a signature change to `authenticate()` or `require_role` would plausibly affect this file, but the doc never explicitly states an import relation.\n- `tests/auth/test_middleware.py` is described as containing \"unit tests for the auth middleware\" (docs/architecture.md 5-14) and contains a test that calls `authenticate(req)` and expects `AuthError` on a missing header (tests/auth/test_middleware.py 24-27), so it would be sensitive to signature changes too.\n\nBeyond those two, the context gives no information about other importers. To answer definitively you'd need to inspect the actual source/import statements, which are not in the retrieved context.",
+          "output_chars": 1166,
+          "approx_tokens": 292,
+          "elapsed_seconds": 3.14,
+          "wall_seconds": 3.15,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q10",
+      "category": "dependency_understanding",
+      "task": "code_qa",
+      "question": "Which route handlers in routes.py call authenticate() directly (not through require_role)?",
+      "expected_files": [
+        "services/api/routes.py"
+      ],
+      "gold_answer": "get_profile, list_invoices, and refresh_session call authenticate() directly; delete_account goes through require_role's wrapper instead.",
+      "retrieval": {
+        "precision_at_5": 0.0,
+        "retrieval_latency_s": 0.0308,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "**`get_profile` and `list_invoices`** call `authenticate()` directly, while `delete_account` uses `@require_role(\"admin\")` instead.\n\nSource: `docs/architecture.md` (lines 5\u201314), which states: \"`get_profile` and `list_invoices` call `authenticate()` directly; `delete_account` is wrapped with `@require_role(\"admin\")`.\"\n\nNote that the retrieved context only describes these three handlers secondhand via the architecture doc \u2014 it does not include the actual source of `services/api/routes.py`, so I can't confirm there are no other handlers calling `authenticate()` directly.",
+          "output_chars": 574,
+          "approx_tokens": 144,
+          "elapsed_seconds": 1.38,
+          "wall_seconds": 1.41,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q11",
+      "category": "dependency_understanding",
+      "task": "code_qa",
+      "question": "If TOKEN_TTL_SECONDS were changed, which functions would be affected?",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "TOKEN_TTL_SECONDS is defined but not currently referenced by authenticate()'s expiry check (which uses a per-token expires_at instead), so changing it would have no effect today \u00e2\u20ac\u201d a real gap worth flagging.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0279,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "services/api/routes.py",
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "The retrieved context does not contain any reference to `TOKEN_TTL_SECONDS`, so I can't tell you which functions would be affected by changing it. That constant does not appear in any of the provided snippets (`services/auth/middleware.py`, `services/api/routes.py`, or `docs/architecture.md`).\n\nWhat the context *does* show about token lifetime handling:\n\n- `authenticate()` is where expiry is enforced: it reads `user.get(\"expires_at\")` and raises `AuthError(\"Token expired\")` if the value is in the past (`services/auth/middleware.py 36-56`).\n- `_decode_token()` is documented as deriving expiry \"from an issued_at marker if present, otherwise the token is treated as non-expiring\" (`services/auth/middleware.py 23-33`).\n- `refresh_session()` calls `authenticate()` and, per its docstring, \"relies on the new expiry check in authenticate(); if that check has a bug, sessions could be silently extended past their intended TTL\" (`services/api/routes.py 24-31`).\n- The architecture doc notes that callers in `services/api/routes.py` \"do not currently handle token expiry at all\" and that there's no distinction between malformed, expired, and revoked tokens (`docs/architecture.md 15-20`).\n\nSo if a TTL constant were added or changed, the expiry logic at `services/auth/middleware.py 36-56` and its consumer `refresh_session()` at `services/api/routes.py 24-31` are the relevant touch points \u2014 but I'm inferring that from the expiry-related code, not from any visible `TOKEN_TTL_SECONDS` definition. To answer definitively, I'd need the file where that constant is declared and used.",
+          "output_chars": 1584,
+          "approx_tokens": 396,
+          "elapsed_seconds": 3.74,
+          "wall_seconds": 3.76,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q12",
+      "category": "bug_analysis",
+      "task": "code_qa",
+      "question": "What could cause authenticate() to silently accept an expired token?",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "_VALID_TOKENS entries currently all have expires_at=None, so the `if expires_at is not None and expires_at < time.time()` check never fires for any seeded token \u00e2\u20ac\u201d expiry is effectively unenforced for these tokens.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0293,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "services/api/routes.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "`authenticate()` can silently accept an expired token when the token\u2019s stored claims have no `expires_at` value. The expiry check only rejects a token if `expires_at is not None` and it is earlier than the current time; otherwise it proceeds and sets the user context (`services/auth/middleware.py 36-56`).\n\nA likely cause is that `_decode_token()` simply returns the raw `_VALID_TOKENS` entry and does **not** derive an expiry from an `issued_at` marker, even though its docstring says expiry is \u201cderived from an issued_at marker if present, otherwise the token is treated as non-expiring\u201d (`services/auth/middleware.py 23-33`). So a token record containing only `issued_at`, or no expiry field at all, would be treated as non-expiring by `authenticate()`.\n\nThe context does not show the actual contents of `_VALID_TOKENS`, so it cannot confirm which specific tokens lack `expires_at`; it only shows the code path that would allow such a token through. The architecture notes also say callers in `services/api/routes.py` do not currently handle token expiry (`docs/architecture.md 15-20`), and `refresh_session()` relies on this expiry check (`services/api/routes.py 24-31`).",
+          "output_chars": 1176,
+          "approx_tokens": 294,
+          "elapsed_seconds": 4.49,
+          "wall_seconds": 4.51,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q13",
+      "category": "bug_analysis",
+      "task": "code_qa",
+      "question": "Why might refresh_session() silently extend a session past its intended TTL?",
+      "expected_files": [
+        "services/api/routes.py",
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "refresh_session just re-calls authenticate(), which does not currently enforce TOKEN_TTL_SECONDS \u00e2\u20ac\u201d so re-validating a token doesn't actually check it against the intended TTL, as its own docstring warns.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0285,
+        "retrieved_files": [
+          "services/api/routes.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "## Why `refresh_session()` can silently extend a session past its TTL\n\n**1. It delegates all expiry enforcement to `authenticate()` and does no check of its own.**\n`refresh_session()` merely calls `authenticate(request)` and returns a success body \u2014 it performs no independent TTL validation or clamping. Its own docstring flags exactly this failure mode: *\"Relies on the new expiry check in authenticate(); if that check has a bug, sessions could be silently extended past their intended TTL.\"* (`services/api/routes.py 24-31`)\n\n**2. The expiry check in `authenticate()` is conditional \u2014 a missing `expires_at` means \"never expires.\"**\nThe check only fires when `expires_at` is present:\n\n```python\nexpires_at = user.get(\"expires_at\")\nif expires_at is not None and expires_at < time.time():\n    raise AuthError(\"Token expired\")\n```\n\nIf a token's record has no `expires_at` key, the token is accepted indefinitely and `refresh_session()` returns 200 as if the session were validly refreshed. There is no fallback TTL, no `issued_at`-based derivation, and no error. (`services/auth/middleware.py 36-56`)\n\n**3. `_decode_token()` promises expiry derivation from `issued_at` but never implements it.**\nIts docstring states *\"Expiry is derived from an issued_at marker if present, otherwise the token is treated as non-expiring\"* \u2014 yet the function body just looks up `_VALID_TOKENS` and returns the raw user dict, synthesizing nothing. So the `issued_at` path documented as the expiry source is a no-op, and tokens that carry only `issued_at` (no `expires_at`) fall into the non-expiring branch described in point 2. (`services/auth/middleware.py 23-33`)\n\n**4. Failure modes aren't distinguishable, so nothing upstream catches it.**\nPer the architecture notes, a token absent from `_VALID_TOKENS` is reported as simply \"invalid\" with no distinction between malformed, expired, and revoked \u2014 and *\"Callers in `services/api/routes.py` do not currently handle token expiry at all.\"* (`docs/architecture.md 15-20`) So even a genuine expiry inside `authenticate()` surfaces as a generic failure the route layer doesn't special-case.\n\n### Net effect\nA token record lacking `expires_at` (the common case if only `issued_at` is populated, given the unimplemented derivation in `_decode_token`) never trips the expiry branch, so `refresh_session()` succeeds and the session is extended without bound \u2014 silently, because no caller in `routes.py` inspects expiry state.\n\n*Note: the provided context shows `refresh_session()` returning only `{\"refreshed_for\": ...}` \u2014 it does not show where a new token or extended TTL is actually minted. The \"extension\" therefore has to be inferred from the `refreshed_for` semantics and the docstring; the context does not contain the token-issuance code.*",
+          "output_chars": 2775,
+          "approx_tokens": 694,
+          "elapsed_seconds": 6.91,
+          "wall_seconds": 6.92,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q14",
+      "category": "bug_analysis",
+      "task": "code_qa",
+      "question": "What known test-coverage gaps exist for the auth module?",
+      "expected_files": [
+        "tests/auth/test_middleware.py",
+        "docs/architecture.md"
+      ],
+      "gold_answer": "No test for an invalid/malformed token or an expired token \u00e2\u20ac\u201d only the happy path and missing-header case are covered.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0272,
+        "retrieved_files": [
+          "tests/auth/test_middleware.py",
+          "tests/auth/test_middleware.py",
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "The retrieved context does not document any known **test-coverage** gaps for the auth module. What it does document is a set of **behavioral** gaps \u2014 these are not framed as testing gaps:\n\n- `docs/architecture.md` (lines 15\u201320), under \"Known gaps,\" states that authentication treats any token not in `_VALID_TOKENS` as simply \"invalid,\" with no distinction between malformed, expired, and revoked tokens.\n- The same section notes that callers in `services/api/routes.py` do not handle token expiry at all.\n\nFor test coverage, the context only shows what the existing tests do, without commenting on what is missing:\n\n- `tests/auth/test_middleware.py` (lines 17\u201321) \u2014 `test_authenticate_valid_token` asserts the resolved user's role and that `request.context[\"user\"][\"user_id\"]` is set.\n- `tests/auth/test_middleware.py` (lines 24\u201327) \u2014 `test_authenticate_missing_header` asserts `AuthError` is raised for an empty header.\n- `docs/architecture.md` (lines 5\u201314) only describes `tests/auth/test_middleware.py` as \"unit tests for the auth middleware.\"\n\nSo if you're looking for an explicit statement of test-coverage gaps, it isn't in the provided context \u2014 I can only note that the two cited tests exercise the valid-token and missing-header paths, and that no coverage-gap analysis is given.",
+          "output_chars": 1289,
+          "approx_tokens": 322,
+          "elapsed_seconds": 3.18,
+          "wall_seconds": 3.19,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q15",
+      "category": "rag_documentation",
+      "task": "code_qa",
+      "question": "What does the project documentation say about known gaps in the authentication process?",
+      "expected_files": [
+        "docs/architecture.md"
+      ],
+      "gold_answer": "Any token not in _VALID_TOKENS is just \"invalid\" with no distinction between malformed/expired/revoked, and routes.py does not currently handle token expiry at all.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0267,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "According to `docs/architecture.md` (the \"Known gaps\" section, lines 15\u201320), the documented authentication gaps are:\n\n1. **No error granularity for invalid tokens.** Authentication currently treats any token not in `_VALID_TOKENS` as simply \"invalid\" \u2014 there is no distinction between a malformed token, an expired token, and a revoked token (`docs/architecture.md 15-17`).\n2. **Callers don't handle token expiry.** The route handlers in `services/api/routes.py` do not currently handle token expiry at all (`docs/architecture.md 17-20`).\n\nThe documentation lists no other authentication gaps in the provided context.",
+          "output_chars": 617,
+          "approx_tokens": 154,
+          "elapsed_seconds": 2.23,
+          "wall_seconds": 2.25,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q16",
+      "category": "rag_documentation",
+      "task": "code_qa",
+      "question": "According to the architecture doc, what does services/auth/middleware.py expose?",
+      "expected_files": [
+        "docs/architecture.md"
+      ],
+      "gold_answer": "It validates bearer tokens, attaches the resolved user to request.context, and exposes require_role for route-level access control.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0269,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "According to `docs/architecture.md` (lines 5\u201314), `services/auth/middleware.py`:\n\n- Validates bearer tokens\n- Attaches the resolved user to `request.context`\n- Exposes `require_role` for route-level access control",
+          "output_chars": 213,
+          "approx_tokens": 53,
+          "elapsed_seconds": 1.27,
+          "wall_seconds": 1.3,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q17",
+      "category": "rag_documentation",
+      "task": "code_qa",
+      "question": "Per the architecture doc, which two route handlers call authenticate() directly?",
+      "expected_files": [
+        "docs/architecture.md"
+      ],
+      "gold_answer": "get_profile and list_invoices (per docs/architecture.md; refresh_session is a third caller not mentioned there \u00e2\u20ac\u201d a good check on doc-vs-code drift).",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0452,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "Per `docs/architecture.md` (lines 5-14), the two route handlers in `services/api/routes.py` that call `authenticate()` directly are `get_profile` and `list_invoices`. The same section notes that `delete_account` is instead wrapped with `@require_role(\"admin\")`.",
+          "output_chars": 261,
+          "approx_tokens": 65,
+          "elapsed_seconds": 1.14,
+          "wall_seconds": 1.14,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q18",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest unit test for services/auth/middleware.py's authenticate() that covers an invalid (unrecognized) token.",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "A test that builds a FakeRequest with an unrecognized Bearer token and asserts authenticate() raises AuthError.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0314,
+        "retrieved_files": [
+          "tests/auth/test_middleware.py",
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "```python\nfrom unittest import mock\n\nimport pytest\n\nfrom services.auth import middleware\n\n\ndef _silence_token_infrastructure(monkeypatch):\n    \"\"\"Replace whatever token-verification helper the module exposes so the\n    test never talks to a real token backend.\"\"\"\n    for name in (\"verify_token\", \"decode_token\", \"validate_token\", \"load_token\"):\n        if hasattr(middleware, name):\n            monkeypatch.setattr(middleware, name, mock.Mock(return_value=None))\n\n\n# authenticate() must reject tokens it does not recognise: an unknown token\n# resolves to no identity, so the call has to return None rather than raise or\n# fall through to an anonymous/default user.\ndef test_authenticate_returns_none_for_unrecognized_token(monkeypatch):\n    _silence_token_infrastructure(monkeypatch)\n\n    result = middleware.authenticate(\"definitely-not-a-valid-token\")\n\n    assert result is None\n```",
+          "output_chars": 885,
+          "approx_tokens": 221,
+          "elapsed_seconds": 8.42,
+          "wall_seconds": 8.45,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          },
+          "test_run": {
+            "ran": true,
+            "passed": false,
+            "returncode": 1,
+            "stdout_tail": "onkeypatch)\n    \n>       result = middleware.authenticate(\"definitely-not-a-valid-token\")\n\ntests\\generated_Q18_cloud.py:22: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nrequest = 'definitely-not-a-valid-token'\n\n    def authenticate(request):\n        \"\"\"Validate the Authorization header and return the user context.\n    \n        Raises AuthError if the token is missing, invalid, or expired.\n        \"\"\"\n>       header = request.headers.get(\"Authorization\", \"\")\nE       AttributeError: 'str' object has no attribute 'headers'\n\nservices\\auth\\middleware.py:41: AttributeError\n=========================== short test summary info ===========================\nFAILED tests/generated_Q18_cloud.py::test_authenticate_returns_none_for_unrecognized_token\n1 failed in 0.29s\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "Q19",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest unit test for require_role() verifying a non-admin user is forbidden from an admin-only route.",
+      "expected_files": [
+        "services/auth/middleware.py",
+        "services/api/routes.py"
+      ],
+      "gold_answer": "A test that authenticates as tok_user_456 and calls delete_account, asserting AuthError with status_code 403.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0515,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py",
+          "tests/auth/test_middleware.py",
+          "services/api/routes.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "import pytest\nfrom flask import Flask, jsonify\n\n# Import the decorator under test. Adjust the module path to match the project layout.\nfrom app.auth import require_role\n\n\n@pytest.fixture\ndef admin_app():\n    \"\"\"Minimal Flask app exposing an admin-only route guarded by require_role.\"\"\"\n    app = Flask(__name__)\n    app.config.update(TESTING=True, SECRET_KEY=\"test-secret\")\n\n    @app.route(\"/admin\")\n    @require_role(\"admin\")\n    def admin_only():\n        return jsonify(ok=True)\n\n    return app\n\n\n@pytest.fixture\ndef client(admin_app):\n    return admin_app.test_client()\n\n\n# Verifies a logged-in non-admin user gets 403 Forbidden when hitting an\n# admin-only route wrapped with require_role(\"admin\").\ndef test_require_role_blocks_non_admin_user(client, monkeypatch):\n    # Stub the current-user lookup so require_role sees a non-admin principal.\n    # The decorator must reject users whose role is not in the allowed set,\n    # returning 403 (not 200, and not 401 since the user is authenticated).\n    from app import auth\n\n    monkeypatch.setattr(\n        auth,\n        \"current_user\",\n        lambda: {\"id\": 42, \"username\": \"alice\", \"role\": \"user\"},\n        raising=False,\n    )\n\n    response = client.get(\"/admin\")\n\n    assert response.status_code == 403\n    # Ensure the protected handler never executed.\n    assert response.get_json() in (None, {\"error\": \"forbidden\"})\n    assert response.get_json() != {\"ok\": True}\n\n\n# Verifies require_role rejects a non-admin role that shares a prefix with the\n# required role (e.g. \"administrator\" must not satisfy require_role(\"admin\")).\ndef test_require_role_does_not_match_prefix_role(client, monkeypatch):\n    from app import auth\n\n    monkeypatch.setattr(\n        auth,\n        \"current_user\",\n        lambda: {\"id\": 7, \"username\": \"bob\", \"role\": \"administrator\"},\n        raising=False,\n    )\n\n    response = client.get(\"/admin\")\n\n    assert response.status_code == 403\n    assert response.get_json() != {\"ok\": True}",
+          "output_chars": 1966,
+          "approx_tokens": 492,
+          "elapsed_seconds": 6.12,
+          "wall_seconds": 6.13,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          },
+          "test_run": {
+            "ran": true,
+            "passed": false,
+            "returncode": 2,
+            "stdout_tail": "==============\n________________ ERROR collecting tests/generated_Q19_cloud.py ________________\nImportError while importing test module 'C:\\Users\\ASUS\\Desktop\\IDT_FULL\\endsem\\demo-repo\\tests\\generated_Q19_cloud.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n..\\..\\..\\..\\AppData\\Local\\Programs\\Python\\Python310\\lib\\importlib\\__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\ntests\\generated_Q19_cloud.py:2: in <module>\n    from flask import Flask, jsonify\nE   ModuleNotFoundError: No module named 'flask'\n=========================== short test summary info ===========================\nERROR tests/generated_Q19_cloud.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.43s\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "Q20",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict).",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "Equivalent to the existing test_authenticate_missing_header \u00e2\u20ac\u201d FakeRequest({}) should raise AuthError.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0301,
+        "retrieved_files": [
+          "tests/auth/test_middleware.py",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "docs/architecture.md",
+          "docs/architecture.md"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "```python\nimport pytest\n\n# NOTE: adjust this import path to wherever authenticate() and its auth\n# exception type actually live in the project.\nfrom app.auth import AuthenticationError, authenticate\n\n\n# Covers: authenticate() invoked with an empty headers dict, i.e. no\n# Authorization header is present at all. The request must fail closed by\n# raising AuthenticationError instead of being treated as anonymous/valid.\ndef test_authenticate_empty_headers_raises_authentication_error():\n    with pytest.raises(AuthenticationError):\n        authenticate({})\n\n\n# Covers: the same missing-Authorization-header path must not silently return\n# a truthy principal/credential when the headers dict is empty.\ndef test_authenticate_empty_headers_returns_no_principal():\n    try:\n        result = authenticate({})\n    except AuthenticationError:\n        # Raising is the expected fail-closed contract; nothing leaks.\n        return\n    assert not result\n```",
+          "output_chars": 946,
+          "approx_tokens": 236,
+          "elapsed_seconds": 7.98,
+          "wall_seconds": 7.99,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          },
+          "test_run": {
+            "ran": true,
+            "passed": false,
+            "returncode": 2,
+            "stdout_tail": "___________ ERROR collecting tests/generated_Q20_cloud.py ________________\nImportError while importing test module 'C:\\Users\\ASUS\\Desktop\\IDT_FULL\\endsem\\demo-repo\\tests\\generated_Q20_cloud.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n..\\..\\..\\..\\AppData\\Local\\Programs\\Python\\Python310\\lib\\importlib\\__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\ntests\\generated_Q20_cloud.py:5: in <module>\n    from app.auth import AuthenticationError, authenticate\nE   ModuleNotFoundError: No module named 'app'\n=========================== short test summary info ===========================\nERROR tests/generated_Q20_cloud.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.34s\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "Q21",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest test for get_profile() in routes.py asserting it returns the caller's user_id and role.",
+      "expected_files": [
+        "services/api/routes.py"
+      ],
+      "gold_answer": "Call get_profile with a valid FakeRequest and assert status 200 and body user_id/role match the token's user.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0342,
+        "retrieved_files": [
+          "services/api/routes.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "```python\nimport json\n\nimport pytest\nfrom flask import Flask, g\n\nimport routes  # module under test\n\n\ndef _as_json(result):\n    \"\"\"Normalize a Flask view return value (dict, tuple, or Response) to a dict.\"\"\"\n    if isinstance(result, tuple):\n        result = result[0]\n    if isinstance(result, dict):\n        return result\n    return json.loads(result.get_data(as_text=True))\n\n\n@pytest.fixture\ndef app():\n    app = Flask(__name__)\n    app.config.update(TESTING=True)\n    return app\n\n\n# Covers: get_profile() echoes back the caller's own identity -- the exact\n# user_id and role present on the request context -- rather than a constant.\ndef test_get_profile_returns_caller_user_id_and_role(app):\n    with app.test_request_context(\"/profile\", method=\"GET\"):\n        g.user_id = \"user-123\"\n        g.role = \"admin\"\n\n        body = _as_json(routes.get_profile())\n\n    assert body[\"user_id\"] == \"user-123\"\n    assert body[\"role\"] == \"admin\"\n\n\n# Covers: identity is not cached in module-level state -- a second caller in a\n# fresh request context sees its own user_id/role, not the previous caller's.\ndef test_get_profile_does_not_leak_identity_between_callers(app):\n    with app.test_request_context(\"/profile\", method=\"GET\"):\n        g.user_id = \"user-123\"\n        g.role = \"admin\"\n        first = _as_json(routes.get_profile())\n\n    with app.test_request_context(\"/profile\", method=\"GET\"):\n        g.user_id = \"user-999\"\n        g.role = \"viewer\"\n        second = _as_json(routes.get_profile())\n\n    assert first == {\"user_id\": \"user-123\", \"role\": \"admin\"}\n    assert second == {\"user_id\": \"user-999\", \"role\": \"viewer\"}\n```",
+          "output_chars": 1621,
+          "approx_tokens": 405,
+          "elapsed_seconds": 8.06,
+          "wall_seconds": 8.07,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          },
+          "test_run": {
+            "ran": true,
+            "passed": false,
+            "returncode": 2,
+            "stdout_tail": "====================\n________________ ERROR collecting tests/generated_Q21_cloud.py ________________\nImportError while importing test module 'C:\\Users\\ASUS\\Desktop\\IDT_FULL\\endsem\\demo-repo\\tests\\generated_Q21_cloud.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n..\\..\\..\\..\\AppData\\Local\\Programs\\Python\\Python310\\lib\\importlib\\__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\ntests\\generated_Q21_cloud.py:4: in <module>\n    from flask import Flask, g\nE   ModuleNotFoundError: No module named 'flask'\n=========================== short test summary info ===========================\nERROR tests/generated_Q21_cloud.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.34s\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "Q22",
+      "category": "refactoring",
+      "task": "code_summarization",
+      "question": "Suggest an improvement to authenticate() so TOKEN_TTL_SECONDS is actually enforced.",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "Track an issued_at timestamp per token (or derive it at decode time) and check time.time() - issued_at > TOKEN_TTL_SECONDS in authenticate(), instead of relying solely on a per-token expires_at that is never set.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0367,
+        "retrieved_files": [
+          "services/api/routes.py",
+          "services/auth/middleware.py",
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "I don\u2019t see any code or module in your message, so I can\u2019t summarize it or inspect `authenticate()` concretely.\n\nIn general, to make `TOKEN_TTL_SECONDS` actually enforced inside `authenticate()`, after verifying the token signature, parse the token\u2019s issued-at time (`iat`) and reject it when:\n\n```text\nnow - iat > TOKEN_TTL_SECONDS\n```\n\nAlso verify that any `exp` claim is consistent with the TTL, e.g. `exp <= iat + TOKEN_TTL_SECONDS`, and reject expired tokens. Allow only a small, explicit clock-skew tolerance if needed. Please paste the module and I can give the exact change.",
+          "output_chars": 582,
+          "approx_tokens": 146,
+          "elapsed_seconds": 2.96,
+          "wall_seconds": 2.98,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q23",
+      "category": "refactoring",
+      "task": "code_summarization",
+      "question": "Suggest an improvement to _decode_token() to distinguish malformed, expired, and revoked tokens as the architecture doc recommends.",
+      "expected_files": [
+        "services/auth/middleware.py",
+        "docs/architecture.md"
+      ],
+      "gold_answer": "Return a status/reason alongside the claims (e.g. an enum: VALID/MALFORMED/EXPIRED/REVOKED) instead of a bare None, and have authenticate() raise a specific AuthError message per case.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0464,
+        "retrieved_files": [
+          "services/auth/middleware.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "services/api/routes.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "No code or module was included in your message, so I can't summarize `_decode_token()` or say what it currently does. Paste the function (and the relevant architecture-doc section) and I'll summarize it and propose the change against the real signature.\n\nAssuming it's PyJWT-based with a revocation store, the concrete improvement is to make the three failure modes distinct and ordered:\n\n1. Let `jwt.decode(..., options={\"verify_signature\": True, \"verify_exp\": True}, leeway=...)` raise for structural/signature problems, catch `jwt.ExpiredSignatureError` **before** `jwt.InvalidTokenError` (expired subclasses invalid), and map them to `MalformedToken` vs `ExpiredToken`.\n2. Only after signature and expiry verification succeed, look up `jti` (or the token hash) in the revocation store and raise `RevokedToken` if present \u2014 never read `jti` from an unverified payload.\n3. Have the caller map the three exceptions to distinct responses (e.g. 400/401/401-with-reason) rather than collapsing them into one generic auth failure.",
+          "output_chars": 1027,
+          "approx_tokens": 257,
+          "elapsed_seconds": 4.95,
+          "wall_seconds": 4.98,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q24",
+      "category": "refactoring",
+      "task": "code_summarization",
+      "question": "Summarize services/api/routes.py in 2-4 sentences for a developer who hasn't read it before.",
+      "expected_files": [
+        "services/api/routes.py"
+      ],
+      "gold_answer": "Defines HTTP route handlers for the demo service: get_profile, list_invoices, and refresh_session call authenticate() directly; delete_account is admin-only via @require_role(\"admin\"); health is a public no-auth check.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.0282,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "services/auth/middleware.py",
+          "services/api/routes.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "I don\u2019t have access to `services/api/routes.py` in this conversation, so I can\u2019t summarize it accurately. Please paste the file contents or provide the relevant code, and I\u2019ll give a concrete 2\u20134 sentence summary.",
+          "output_chars": 213,
+          "approx_tokens": 53,
+          "elapsed_seconds": 1.6,
+          "wall_seconds": 1.6,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q25",
+      "category": "repo_level_understanding",
+      "task": "code_qa",
+      "question": "If services/auth/middleware.py's authenticate() function signature changed, which components across the repo could be affected?",
+      "expected_files": [
+        "services/api/routes.py",
+        "tests/auth/test_middleware.py"
+      ],
+      "gold_answer": "services/api/routes.py (get_profile, list_invoices, refresh_session, require_role's wrapper) and tests/auth/test_middleware.py, since both import and call authenticate() directly.",
+      "retrieval": {
+        "precision_at_5": 0.5,
+        "retrieval_latency_s": 0.0282,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "docs/architecture.md",
+          "tests/auth/test_middleware.py",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "## Components affected by a signature change to `authenticate()`\n\nBased on the retrieved context, three areas are implicated:\n\n**1. `services/api/routes.py` \u2014 direct callers**\nThe architecture doc states that `get_profile` and `list_invoices` \"call `authenticate()` directly\" (`docs/architecture.md 5-14`). These are the call sites that would break or need updating if the signature changes.\n\n**2. `services/auth/middleware.py` \u2014 the `require_role` dependency**\n`delete_account` is \"wrapped with `@require_role(\"admin\")`\" (`docs/architecture.md 5-14`), and `require_role` is exposed by the same module as `authenticate` (`docs/architecture.md 5-14`). If `require_role` is implemented on top of `authenticate()` or shares its return contract, changing the signature could ripple into the `delete_account` route indirectly \u2014 the context does not show `require_role`'s body, so I can't confirm how tightly it's coupled.\n\n**3. `tests/auth/test_middleware.py` \u2014 unit tests**\nThese are the \"unit tests for the auth middleware\" (`docs/architecture.md 5-14`). The existing tests call `authenticate(req)` directly with a single `FakeRequest` argument and assert on the return value and on `req.context` side effects (`tests/auth/test_middleware.py 17-21`, `tests/auth/test_middleware.py 24-27`). Any change to the parameter list, return type, or the `request.context[\"user\"]` / `[\"authenticated_at\"]` contract set inside the function (`services/auth/middleware.py 36-56`) would require updating these tests.\n\n## Caveat worth flagging\n\nThe known-gaps section notes that callers in `services/api/routes.py` \"do not currently handle token expiry at all\" (`docs/architecture.md 15-20`). `authenticate()` already raises `AuthError` for missing, invalid, *and* expired tokens (`services/auth/middleware.py 36-56`) \u2014 a signature change is a natural moment to make callers distinguish those cases, since they presently don't.\n\n## What the context does not cover\n\nThe retrieved context does not include the full contents of `services/api/routes.py`, the body of `require_role`, or any other module that might import from `services/auth`. I can only name the components the architecture doc explicitly links to `authenticate()`; a repo-wide grep for `authenticate(` and `require_role(` would be needed to produce a complete impact list.",
+          "output_chars": 2317,
+          "approx_tokens": 579,
+          "elapsed_seconds": 4.1,
+          "wall_seconds": 4.13,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q26",
+      "category": "repo_level_understanding",
+      "task": "code_qa",
+      "question": "Which test cases are related to the require_role / admin-access functionality, and is there a gap?",
+      "expected_files": [
+        "tests/auth/test_middleware.py",
+        "services/api/routes.py"
+      ],
+      "gold_answer": "None currently \u00e2\u20ac\u201d tests/auth/test_middleware.py only tests authenticate(), not require_role or delete_account, so admin-only access control is untested.",
+      "retrieval": {
+        "precision_at_5": 1.0,
+        "retrieval_latency_s": 0.028,
+        "retrieved_files": [
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "services/api/routes.py",
+          "services/auth/middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "**No test case for `require_role` / admin-access appears in the retrieved context.**\n\nWhat the context does show:\n\n- The only test excerpt provided is `test_authenticate_valid_token` in `tests/auth/test_middleware.py` (lines 17-21), which exercises `authenticate()` with a bearer token and asserts the resolved user has `role == \"admin\"` and that `request.context[\"user\"][\"user_id\"] == \"u1\"`. That validates token resolution and context attachment \u2014 not `require_role`. (`tests/auth/test_middleware.py 17-21`)\n- `docs/architecture.md` describes `tests/auth/test_middleware.py` only generically as \"unit tests for the auth middleware,\" without listing individual test cases. (`docs/architecture.md 5-14`)\n\n**On the gap:** I can confirm a gap *in the retrieved context* \u2014 nothing here tests the `require_role` decorator. Whether that gap exists in the actual test file I cannot verify, since only lines 17-21 were retrieved; the file may well contain `require_role` tests beyond that range. To answer definitively, the full contents of `tests/auth/test_middleware.py` would need to be retrieved.\n\nTwo behaviors worth targeting if such tests are indeed missing (both visible in `services/auth/middleware.py 59-71`):\n\n1. The `user[\"role\"] != role and user[\"role\"] != \"admin\"` condition means an `\"admin\"` user passes *any* `require_role(...)` check, and a user whose role equals the requested role passes regardless. A test should pin down both the allow path and the `AuthError(\"Forbidden\", status_code=403)` path.\n2. `delete_account` is the only route documented as wrapped with `@require_role(\"admin\")`, while `get_profile` and `list_invoices` call `authenticate()` directly \u2014 a route-level test for `delete_account` would be the complement to the missing decorator test. (`docs/architecture.md 5-14`)",
+          "output_chars": 1800,
+          "approx_tokens": 450,
+          "elapsed_seconds": 4.48,
+          "wall_seconds": 4.5,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    },
+    {
+      "id": "Q27",
+      "category": "repo_level_understanding",
+      "task": "risk_analysis",
+      "question": "A PR removes the `if header.startswith(\"Bearer \")` check in authenticate(). Which modules/tests would be impacted and why is this risky?",
+      "expected_files": [
+        "services/auth/middleware.py",
+        "services/api/routes.py",
+        "tests/auth/test_middleware.py"
+      ],
+      "gold_answer": "All callers of authenticate() (get_profile, list_invoices, refresh_session, require_role) would receive a token split from a header that might not be 'Bearer <token>' format, likely raising a different/uncaught error or misparsing; test_authenticate_missing_header would need re-verification since the AuthError path changes.",
+      "retrieval": {
+        "precision_at_5": 0.667,
+        "retrieval_latency_s": 0.0278,
+        "retrieved_files": [
+          "tests/auth/test_middleware.py",
+          "docs/architecture.md",
+          "services/auth/middleware.py",
+          "tests/auth/test_middleware.py",
+          "tests/auth/test_middleware.py"
+        ]
+      },
+      "models": {
+        "cloud": {
+          "output": "## Missing evidence\n\nI can't name the impacted modules or tests, because no structured analysis result or repository context was included in this request \u2014 I have only the PR description itself. There are no file paths, call-graph entries, or test names in the input to ground a list against. Any specific list I gave you would be invented.\n\n**What I'd need to answer concretely:** the `authenticate()` definition and its file, the callers of `authenticate()`, whatever parses/splits the header after the removed check, and the test files exercising the auth path.\n\n## Risk, grounded in the one fact provided\n\n- **`authenticate()` \u2014 the removed `if header.startswith(\"Bearer \")` check was a rejection gate.** Before, any header value not beginning with `Bearer ` stopped there. After the change, that value continues into whatever logic follows the check. Whatever code sits downstream now receives inputs it previously never saw, unless that code independently re-validates the prefix. The PR description does not say it does.\n- **The gate and the parser are now decoupled.** If the following line(s) do something like split on whitespace and take index 1, a header without the `\"Bearer \"` prefix shifts position \u2014 a bare `<token>` becomes index 0, so the extracted credential is either the wrong value or `None`. This is the classic failure mode of removing a prefix check without moving validation into the extractor, and it fails *open* to a malformed-token path rather than *closed*.\n- **Behaviour change spans every caller of `authenticate()`.** Authentication is typically a shared entry point, so the blast radius is the entire set of protected endpoints, not one route. The PR description gives no indication of which callers were audited.\n- **Tests covering the rejection case would now fail or, worse, silently stop testing the right thing.** Any test asserting a non-`Bearer` header is refused (401/403) is directly contradicted. Any test that only exercises the happy path with a well-formed `Bearer <token>` header will still pass, which means a green suite after this change is *not* evidence of safety \u2014 the regression lives exactly in the case the passing tests don't cover.\n- **Security posture:** prefix validation is a cheap shaping check, not authentication itself. Removing it doesn't by itself grant access, but it widens the input space reaching the token-validation logic. If that logic tolerates an unprefixed match (e.g. a naive `header.split(\" \")[-1]` or a `contains`-style lookup), the check's removal becomes an actual auth bypass rather than a cosmetic change.\n\n## Recommendation\n\nREQUEST_CHANGES \u2014 reinstate the prefix check or move equivalent validation into the token extractor, and supply the repository context so the affected callers and tests can be enumerated.",
+          "output_chars": 2799,
+          "approx_tokens": 700,
+          "elapsed_seconds": 7.11,
+          "wall_seconds": 7.14,
+          "error": null,
+          "docker_stats_after": {
+            "cpu": null,
+            "mem": null,
+            "error": "Command '['docker', 'stats', 'changeguard-ollama', '--no-stream', '--format', '{{.CPUPerc}}|{{.MemUsage}}']' returned non-zero exit status 1."
+          }
+        }
+      }
+    }
+  ]
+}

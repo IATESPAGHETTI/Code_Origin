@@ -1,0 +1,10 @@
+# ChangeGuard's own llm-service has a built-in "cloud model" route for model comparisons (model name "cloud").
+# This file turns it on for the DeepSeek evaluation run; DEEPSEEK_API_KEY comes from llm-router/.env.
+services:
+  changeguard-llm:
+    environment:
+      CLOUD_PROVIDER: openai
+      CLOUD_API_BASE: ${DEEPSEEK_API_BASE:-https://api.deepseek.com}
+      CLOUD_API_KEY: ${DEEPSEEK_API_KEY:?add DEEPSEEK_API_KEY to llm-router/.env}
+      CLOUD_MODEL_NAME: ${DEEPSEEK_MODEL:-deepseek-flash}
+      OLLAMA_HOST: ${EVAL_OLLAMA_HOST:-http://host.docker.internal:11434}  # the local models run on the host Ollama

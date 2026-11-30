@@ -1,0 +1,631 @@
+{
+ "HELDOUT": {
+  "run": "run #8",
+  "repo": "pallets/itsdangerous",
+  "split": "test (held-out)",
+  "answers": 399,
+  "questions": 35,
+  "historyQuestions": 24,
+  "controlQuestions": 4,
+  "guardrailQuestions": 7,
+  "models": {
+   "llama2": {
+    "scores": {
+     "no_context": 0.21,
+     "code_only": 0.46,
+     "code_history": 0.78,
+     "oracle": 0.79
+    },
+    "verdict": "history is useful",
+    "diff": 0.32,
+    "ci": [
+     0.07,
+     0.55
+    ]
+   },
+   "codellama:7b": {
+    "scores": {
+     "no_context": 0.15,
+     "code_only": 0.42,
+     "code_history": 0.69,
+     "oracle": 0.83
+    },
+    "verdict": "history is useful",
+    "diff": 0.28,
+    "ci": [
+     0.05,
+     0.49
+    ]
+   },
+   "starcoder2:3b": {
+    "scores": {
+     "no_context": 0.08,
+     "code_only": 0.21,
+     "code_history": 0.19,
+     "oracle": 0.2
+    },
+    "verdict": "inconclusive",
+    "diff": -0.02,
+    "ci": [
+     -0.21,
+     0.17
+    ]
+   }
+  },
+  "categories": [
+   {
+    "category": "design_rationale",
+    "no_context": 0.25,
+    "code_only": 0.45,
+    "code_history": 0.75,
+    "oracle": 0.65
+   },
+   {
+    "category": "bug_origin",
+    "no_context": 0.42,
+    "code_only": 0.42,
+    "code_history": 0.69,
+    "oracle": 0.83
+   },
+   {
+    "category": "change_attribution",
+    "no_context": 0,
+    "code_only": 0,
+    "code_history": 1,
+    "oracle": 1
+   },
+   {
+    "category": "issue_linkage",
+    "no_context": 0,
+    "code_only": 0.5,
+    "code_history": 1,
+    "oracle": 1
+   },
+   {
+    "category": "evolution",
+    "no_context": 0,
+    "code_only": 1,
+    "code_history": 0.5,
+    "oracle": 0.75
+   },
+   {
+    "category": "current_state",
+    "no_context": 0.25,
+    "code_only": 0.75,
+    "code_history": 0.75,
+    "oracle": 0.25
+   }
+  ],
+  "failures": {
+   "no_context": {
+    "no_evidence_given": 66,
+    "ok": 21,
+    "under_refused": 18
+   },
+   "code_only": {
+    "retrieval_miss": 37,
+    "ok": 55,
+    "model_ignored_evidence": 1,
+    "under_refused": 10,
+    "hallucinated": 2
+   },
+   "code_history": {
+    "ok": 65,
+    "retrieval_miss": 11,
+    "hallucinated": 12,
+    "model_ignored_evidence": 9,
+    "under_refused": 8
+   },
+   "oracle": {
+    "hallucinated": 22,
+    "ok": 54,
+    "model_ignored_evidence": 8
+   }
+  },
+  "latency": {
+   "no_context": 3.8,
+   "code_only": 11,
+   "code_history": 9.6,
+   "oracle": 7.4
+  },
+  "quality": {
+   "llama2": {
+    "hallucination_rate": 0.312,
+    "unsupported_ratio": 0.27,
+    "latency_median_s": 8.3,
+    "tokens_out_mean": 126
+   },
+   "codellama:7b": {
+    "hallucination_rate": 0.219,
+    "unsupported_ratio": 0.26,
+    "latency_median_s": 16.1,
+    "tokens_out_mean": 173
+   },
+   "starcoder2:3b": {
+    "hallucination_rate": 0.594,
+    "unsupported_ratio": 0.37,
+    "latency_median_s": 1.4,
+    "tokens_out_mean": 147
+   }
+  }
+ },
+ "EVAL": {
+  "split": "dev",
+  "answers": 255,
+  "historyItems": 13,
+  "models": {
+   "llama2": {
+    "scores": {
+     "no_context": 0.23,
+     "code_only": 0.42,
+     "code_history": 0.85,
+     "oracle": 1
+    },
+    "verdict": "history is useful",
+    "diff": 0.42,
+    "ci": [
+     0.15,
+     0.69
+    ]
+   },
+   "codellama:7b": {
+    "scores": {
+     "no_context": 0.31,
+     "code_only": 0.42,
+     "code_history": 0.85,
+     "oracle": 0.85
+    },
+    "verdict": "inconclusive",
+    "diff": 0.42,
+    "ci": [
+     0,
+     0.73
+    ]
+   },
+   "starcoder2:3b": {
+    "scores": {
+     "no_context": 0.08,
+     "code_only": 0.12,
+     "code_history": 0.19,
+     "oracle": 0.15
+    },
+    "verdict": "inconclusive",
+    "diff": 0.08,
+    "ci": [
+     0,
+     0.19
+    ]
+   }
+  }
+ },
+ "ENDSEM": {
+  "questions": 27,
+  "correctness": {
+   "code_explanation": {
+    "codellama:7b": 0.67,
+    "llama2": 0.67,
+    "starcoder2:3b": 0.17
+   },
+   "code_retrieval": {
+    "codellama:7b": 0.75,
+    "llama2": 0.7,
+    "starcoder2:3b": 0.3
+   },
+   "dependency_understanding": {
+    "codellama:7b": 0.45,
+    "llama2": 0.2,
+    "starcoder2:3b": 0.03
+   },
+   "bug_analysis": {
+    "llama2": 0.67,
+    "codellama:7b": 0.55,
+    "starcoder2:3b": 0.07
+   },
+   "rag_documentation": {
+    "llama2": 0.78,
+    "codellama:7b": 0.62,
+    "starcoder2:3b": 0.32
+   },
+   "code_generation": {
+    "codellama:7b": 0.275,
+    "llama2": 0.16,
+    "starcoder2:3b": 0.04
+   },
+   "refactoring": {
+    "codellama:7b": 0.32,
+    "llama2": 0.17,
+    "starcoder2:3b": 0
+   },
+   "repo_level_understanding": {
+    "codellama:7b": 0.32,
+    "llama2": 0.27,
+    "starcoder2:3b": 0
+   }
+  },
+  "precision": {
+   "code_explanation": 1,
+   "code_retrieval": 0.9,
+   "dependency_understanding": 0.33,
+   "bug_analysis": 1,
+   "rag_documentation": 1,
+   "code_generation": 1,
+   "refactoring": 1,
+   "repo_level_understanding": 0.72
+  },
+  "latency": {
+   "llama2": 57.25,
+   "codellama:7b": 56.94,
+   "starcoder2:3b": 27.8
+  },
+  "tokens": {
+   "llama2": 220,
+   "codellama:7b": 192,
+   "starcoder2:3b": 354
+  },
+  "chunking": [
+   {
+    "strategy": "fixed",
+    "precision": 1,
+    "context": 722,
+    "latency": 0.032
+   },
+   {
+    "strategy": "structure",
+    "precision": 0.9,
+    "context": 350,
+    "latency": 0.027
+   }
+  ],
+  "retrieval": [
+   {
+    "method": "vector similarity",
+    "precision": 0.9,
+    "latency": 0.052
+   },
+   {
+    "method": "metadata filtered",
+    "precision": 0.6,
+    "latency": 0.029
+   }
+  ]
+ },
+ "CODEGEN": {
+  "items": 4,
+  "models": {
+   "llama2": {
+    "items": 4,
+    "raw_pass": 0,
+    "had_code": 4,
+    "parses": 4,
+    "collected": 2,
+    "all_tests_pass": 0,
+    "meaningful_pass": 0,
+    "tests_passed": 0,
+    "tests_failed": 6,
+    "outcomes": {
+     "passed": 0,
+     "assertion_failed": 2,
+     "error": 2,
+     "no_tests": 0,
+     "syntax": 0,
+     "no_code": 0
+    }
+   },
+   "codellama:7b": {
+    "items": 4,
+    "raw_pass": 0,
+    "had_code": 4,
+    "parses": 4,
+    "collected": 1,
+    "all_tests_pass": 1,
+    "meaningful_pass": 0,
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "outcomes": {
+     "passed": 1,
+     "assertion_failed": 0,
+     "error": 3,
+     "no_tests": 0,
+     "syntax": 0,
+     "no_code": 0
+    }
+   },
+   "starcoder2:3b": {
+    "items": 4,
+    "raw_pass": 0,
+    "had_code": 2,
+    "parses": 1,
+    "collected": 0,
+    "all_tests_pass": 0,
+    "meaningful_pass": 0,
+    "tests_passed": 0,
+    "tests_failed": 0,
+    "outcomes": {
+     "passed": 0,
+     "assertion_failed": 0,
+     "error": 1,
+     "no_tests": 0,
+     "syntax": 1,
+     "no_code": 2
+    }
+   }
+  }
+ },
+ "CG": {
+  "hallucination": {
+   "llama2": {
+    "answers": 19,
+    "answers_with_references": 18,
+    "references": 80,
+    "unsupported_references": 0,
+    "reference_rate": 0,
+    "answers_with_unsupported": 0,
+    "answer_rate": 0,
+    "by_kind": {},
+    "line_range_citations": 8,
+    "line_citations_on_real_definition": 6
+   },
+   "codellama:7b": {
+    "answers": 19,
+    "answers_with_references": 19,
+    "references": 82,
+    "unsupported_references": 2,
+    "reference_rate": 0.024,
+    "answers_with_unsupported": 1,
+    "answer_rate": 0.053,
+    "by_kind": {
+     "file": 2
+    },
+    "line_range_citations": 2,
+    "line_citations_on_real_definition": 2
+   },
+   "starcoder2:3b": {
+    "answers": 20,
+    "answers_with_references": 13,
+    "references": 60,
+    "unsupported_references": 11,
+    "reference_rate": 0.183,
+    "answers_with_unsupported": 5,
+    "answer_rate": 0.25,
+    "by_kind": {
+     "file": 5,
+     "symbol": 6
+    },
+    "line_range_citations": 0,
+    "line_citations_on_real_definition": 0
+   }
+  },
+  "by_category": {
+   "bug_analysis": {
+    "llama2": 0,
+    "codellama:7b": 0,
+    "starcoder2:3b": 0.333
+   },
+   "code_explanation": {
+    "llama2": 0,
+    "codellama:7b": 0,
+    "starcoder2:3b": 0
+   },
+   "code_retrieval": {
+    "llama2": 0,
+    "codellama:7b": 0,
+    "starcoder2:3b": 0.6
+   },
+   "dependency_understanding": {
+    "llama2": 0,
+    "codellama:7b": 0,
+    "starcoder2:3b": 0
+   },
+   "rag_documentation": {
+    "llama2": 0,
+    "codellama:7b": 0,
+    "starcoder2:3b": 0
+   },
+   "repo_level_understanding": {
+    "llama2": 0,
+    "codellama:7b": 0.333,
+    "starcoder2:3b": 0.333
+   }
+  },
+  "performance": {
+   "llama2": {
+    "answers": 26,
+    "latency_mean_s": 57.2,
+    "latency_median_s": 47.3,
+    "latency_p95_s": 116.1,
+    "tokens_mean": 220,
+    "tokens_per_s": 4.1,
+    "cpu_pct_mean": 40.8,
+    "mem_gib_mean": 2.14
+   },
+   "codellama:7b": {
+    "answers": 26,
+    "latency_mean_s": 56.9,
+    "latency_median_s": 49.9,
+    "latency_p95_s": 92.9,
+    "tokens_mean": 192,
+    "tokens_per_s": 3.54,
+    "cpu_pct_mean": 29.1,
+    "mem_gib_mean": 2.26
+   },
+   "starcoder2:3b": {
+    "answers": 27,
+    "latency_mean_s": 27.8,
+    "latency_median_s": 20.8,
+    "latency_p95_s": 58,
+    "tokens_mean": 354,
+    "tokens_per_s": 14.94,
+    "cpu_pct_mean": 24.7,
+    "mem_gib_mean": 0.69
+   }
+  },
+  "examples": [
+   {
+    "id": "Q05",
+    "model": "starcoder2:3b",
+    "kind": "file",
+    "ref": "docs/api.md",
+    "reason": "no such file in the repo"
+   },
+   {
+    "id": "Q05",
+    "model": "starcoder2:3b",
+    "kind": "file",
+    "ref": "docs/testing.md",
+    "reason": "no such file in the repo"
+   },
+   {
+    "id": "Q05",
+    "model": "starcoder2:3b",
+    "kind": "symbol",
+    "ref": "get_invoice",
+    "reason": "appears nowhere in the repo"
+   },
+   {
+    "id": "Q05",
+    "model": "starcoder2:3b",
+    "kind": "symbol",
+    "ref": "delete_invoice",
+    "reason": "appears nowhere in the repo"
+   },
+   {
+    "id": "Q05",
+    "model": "starcoder2:3b",
+    "kind": "symbol",
+    "ref": "update_invoice",
+    "reason": "appears nowhere in the repo"
+   },
+   {
+    "id": "Q07",
+    "model": "starcoder2:3b",
+    "kind": "symbol",
+    "ref": "valid_tokens",
+    "reason": "appears nowhere in the repo"
+   },
+   {
+    "id": "Q08",
+    "model": "starcoder2:3b",
+    "kind": "symbol",
+    "ref": "add_invoice",
+    "reason": "appears nowhere in the repo"
+   },
+   {
+    "id": "Q08",
+    "model": "starcoder2:3b",
+    "kind": "symbol",
+    "ref": "add_invoice_to_db",
+    "reason": "appears nowhere in the repo"
+   },
+   {
+    "id": "Q14",
+    "model": "starcoder2:3b",
+    "kind": "file",
+    "ref": "services/api/server.py",
+    "reason": "no such file in the repo"
+   },
+   {
+    "id": "Q14",
+    "model": "starcoder2:3b",
+    "kind": "file",
+    "ref": "tests/api/test_routes.py",
+    "reason": "no such file in the repo"
+   },
+   {
+    "id": "Q26",
+    "model": "starcoder2:3b",
+    "kind": "file",
+    "ref": "docs/deployment.md",
+    "reason": "no such file in the repo"
+   },
+   {
+    "id": "Q27",
+    "model": "codellama:7b",
+    "kind": "file",
+    "ref": "authenticate.py",
+    "reason": "no such file in the repo"
+   },
+   {
+    "id": "Q27",
+    "model": "codellama:7b",
+    "kind": "file",
+    "ref": "TestAuthenticate.py",
+    "reason": "no such file in the repo"
+   }
+  ],
+  "method": "references checked against endsem/demo-repo; lower bound on hallucination"
+ },
+ "CODEORIGIN": {
+  "categories": [
+   {
+    "category": "design_rationale",
+    "no_context": 0.5,
+    "code_only": 0.62,
+    "code_history": 0.75,
+    "oracle": 1
+   },
+   {
+    "category": "bug_origin",
+    "no_context": 0.5,
+    "code_only": 0.75,
+    "code_history": 1,
+    "oracle": 1
+   },
+   {
+    "category": "change_attribution",
+    "no_context": 0,
+    "code_only": 0,
+    "code_history": 0.67,
+    "oracle": 1
+   },
+   {
+    "category": "issue_linkage",
+    "no_context": 0,
+    "code_only": 0,
+    "code_history": 1,
+    "oracle": 1
+   },
+   {
+    "category": "evolution",
+    "no_context": 0,
+    "code_only": 0.75,
+    "code_history": 1,
+    "oracle": 1
+   },
+   {
+    "category": "current_state",
+    "no_context": 0.33,
+    "code_only": 1,
+    "code_history": 1,
+    "oracle": 1
+   }
+  ],
+  "failures": {
+   "no_context": {
+    "ok": 26,
+    "no_evidence_given": 28,
+    "under_refused": 15
+   },
+   "code_only": {
+    "ok": 48,
+    "retrieval_miss": 20,
+    "hallucinated": 1
+   },
+   "code_history": {
+    "ok": 57,
+    "model_ignored_evidence": 4,
+    "hallucinated": 8
+   },
+   "oracle": {
+    "ok": 35,
+    "model_ignored_evidence": 2,
+    "hallucinated": 11
+   }
+  },
+  "latency": {
+   "no_context": 2.58,
+   "code_only": 6.5,
+   "code_history": 5.89,
+   "oracle": 4.82
+  }
+ }
+}

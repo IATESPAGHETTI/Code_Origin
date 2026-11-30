@@ -1,0 +1,9 @@
+# Lets CodeOrigin index the seeded demo repository (Ledgerly), so the demo-split evaluation can be re-run.
+# Layered over the platform compose files by eval/run_demo_deepseek.ps1; platform/ itself is untouched.
+#   python CodeOrigin/scripts/make_demo_repo.py   (builds CodeOrigin/demo-data)
+services:
+  ingest:
+    environment: { ALLOW_LOCAL_REPOS: "1" }
+    volumes: ["${DEMO_DATA_DIR:?set by eval/run_demo_deepseek.ps1}:/demo:ro"]
+  gateway:
+    environment: { ALLOW_LOCAL_REPOS: "1" }

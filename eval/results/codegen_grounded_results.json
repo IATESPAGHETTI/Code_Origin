@@ -1,0 +1,121 @@
+{
+  "models": [
+    "cloud"
+  ],
+  "note": "code-generation questions re-run with retrieved context in the prompt",
+  "items": [
+    {
+      "id": "Q18",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest unit test for services/auth/middleware.py's authenticate() that covers an invalid (unrecognized) token.",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "A test that builds a FakeRequest with an unrecognized Bearer token and asserts authenticate() raises AuthError.",
+      "prompt_chars": 2053,
+      "retrieved_files": [
+        "tests/auth/test_middleware.py",
+        "docs/architecture.md",
+        "docs/architecture.md",
+        "services/auth/middleware.py",
+        "tests/auth/test_middleware.py"
+      ],
+      "models": {
+        "cloud": {
+          "output": "import pytest\n\nfrom services.auth.middleware import AuthError, authenticate\nfrom tests.auth.test_middleware import FakeRequest\n\n\n# Covers the \"unrecognized token\" branch: a syntactically valid Bearer header\n# carrying a token that _decode_token() cannot resolve must raise AuthError\n# before any expiry check or context mutation happens.\ndef test_authenticate_invalid_token():\n    req = FakeRequest({\"Authorization\": \"Bearer tok_not_a_real_token\"})\n\n    with pytest.raises(AuthError, match=\"Invalid token\"):\n        authenticate(req)\n\n\n# Covers that a failed authentication leaves request.context untouched, so\n# callers cannot observe a partially populated/authenticated request.\ndef test_authenticate_invalid_token_does_not_populate_context():\n    req = FakeRequest({\"Authorization\": \"Bearer tot_TAMPERED_signature\"})\n\n    with pytest.raises(AuthError):\n        authenticate(req)\n\n    assert \"user\" not in req.context\n    assert \"authenticated_at\" not in req.context\n\n\n# Covers the empty-token edge case: \"Bearer \" with no token resolves to an\n# unrecognized token and must be rejected as invalid rather than crashing.\ndef test_authenticate_invalid_token_empty_bearer_value():\n    req = FakeRequest({\"Authorization\": \"Bearer \"})\n\n    with pytest.raises(AuthError):\n        authenticate(req)\n    assert \"user\" not in req.context",
+          "output_chars": 1329,
+          "approx_tokens": 332,
+          "elapsed_seconds": 4.71,
+          "wall_seconds": 4.74,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "Q19",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest unit test for require_role() verifying a non-admin user is forbidden from an admin-only route.",
+      "expected_files": [
+        "services/auth/middleware.py",
+        "services/api/routes.py"
+      ],
+      "gold_answer": "A test that authenticates as tok_user_456 and calls delete_account, asserting AuthError with status_code 403.",
+      "prompt_chars": 1664,
+      "retrieved_files": [
+        "services/auth/middleware.py",
+        "docs/architecture.md",
+        "tests/auth/test_middleware.py",
+        "tests/auth/test_middleware.py",
+        "services/api/routes.py"
+      ],
+      "models": {
+        "cloud": {
+          "output": "import pytest\n\nfrom services.auth.middleware import AuthError, require_role\nimport services.auth.middleware as auth_middleware\n\n\n# Verifies require_role(\"admin\") raises AuthError(403) for a non-admin user\n# and never invokes the protected handler.\ndef test_require_role_forbids_non_admin_user(monkeypatch):\n    handler_calls = []\n\n    monkeypatch.setattr(\n        auth_middleware,\n        \"authenticate\",\n        lambda request: {\"user_id\": \"u2\", \"role\": \"user\"},\n    )\n\n    @require_role(\"admin\")\n    def admin_only_route(request):\n        handler_calls.append(request)\n        return {\"status\": 200, \"body\": {\"ok\": True}}\n\n    request = object()\n\n    with pytest.raises(AuthError) as exc_info:\n        admin_only_route(request)\n\n    assert exc_info.value.status_code == 403\n    assert \"Forbidden\" in str(exc_info.value)\n    assert handler_calls == []",
+          "output_chars": 852,
+          "approx_tokens": 213,
+          "elapsed_seconds": 6.8,
+          "wall_seconds": 6.81,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "Q20",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict).",
+      "expected_files": [
+        "services/auth/middleware.py"
+      ],
+      "gold_answer": "Equivalent to the existing test_authenticate_missing_header \u2014 FakeRequest({}) should raise AuthError.",
+      "prompt_chars": 2049,
+      "retrieved_files": [
+        "tests/auth/test_middleware.py",
+        "services/auth/middleware.py",
+        "tests/auth/test_middleware.py",
+        "docs/architecture.md",
+        "docs/architecture.md"
+      ],
+      "models": {
+        "cloud": {
+          "output": "# Covers authenticate() when the request carries an entirely empty headers\n# mapping; verifies AuthError is raised and no user context is attached.\ndef test_authenticate_empty_headers_dict():\n    req = FakeRequest({})\n    with pytest.raises(AuthError, match=\"Missing bearer token\"):\n        authenticate(req)\n    assert \"user\" not in req.context\n    assert \"authenticated_at\" not in req.context\n\n\n# Covers authenticate() when headers are present but Authorization is absent;\n# ensures the missing-bearer path is taken and context stays untouched.\ndef test_authenticate_headers_without_authorization():\n    req = FakeRequest({\"Accept\": \"application/json\"})\n    with pytest.raises(AuthError, match=\"Missing bearer token\"):\n        authenticate(req)\n    assert \"user\" not in req.context",
+          "output_chars": 783,
+          "approx_tokens": 196,
+          "elapsed_seconds": 4.17,
+          "wall_seconds": 4.18,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "Q21",
+      "category": "code_generation",
+      "task": "test_generation",
+      "question": "Write a pytest test for get_profile() in routes.py asserting it returns the caller's user_id and role.",
+      "expected_files": [
+        "services/api/routes.py"
+      ],
+      "gold_answer": "Call get_profile with a valid FakeRequest and assert status 200 and body user_id/role match the token's user.",
+      "prompt_chars": 1657,
+      "retrieved_files": [
+        "services/api/routes.py",
+        "docs/architecture.md",
+        "services/auth/middleware.py",
+        "tests/auth/test_middleware.py",
+        "tests/auth/test_middleware.py"
+      ],
+      "models": {
+        "cloud": {
+          "output": "```python\nimport pytest\n\nfrom services.api import routes\nfrom services.api.routes import get_profile\nfrom services.auth.middleware import AuthError\nfrom tests.auth.test_middleware import FakeRequest\n\n\n# Covers the happy-path contract of get_profile: status 200 and a body carrying\n# the authenticated caller's user_id and role from the resolved user.\ndef test_get_profile_returns_caller_user_id_and_role():\n    req = FakeRequest({\"Authorization\": \"Bearer tok_admin_123\"})\n    response = get_profile(req)\n    assert response[\"status\"] == 200\n    assert response[\"body\"] == {\"user_id\": \"u1\", \"role\": \"admin\"}\n\n\n# Covers that get_profile sources its body directly from authenticate(),\n# so a different caller (non-admin user) yields their own identity, not a hardcoded one.\ndef test_get_profile_reflects_authenticated_user(monkeypatch):\n    caller = {\"user_id\": \"u7\", \"role\": \"viewer\"}\n    monkeypatch.setattr(routes, \"authenticate\", lambda request: caller)\n    req = FakeRequest({\"Authorization\": \"Bearer tok_any\"})\n    response = get_profile(req)\n    assert response[\"status\"] == 200\n    assert response[\"body\"][\"user_id\"] == \"u7\"\n    assert response[\"body\"][\"role\"] == \"viewer\"\n\n\n# Covers error propagation: when authenticate() fails (missing header),\n# get_profile surfaces AuthError rather than returning a 200 body.\ndef test_get_profile_without_credentials_raises_auth_error():\n    req = FakeRequest({})\n    with pytest.raises(AuthError):\n        get_profile(req)\n```",
+          "output_chars": 1470,
+          "approx_tokens": 368,
+          "elapsed_seconds": 6.71,
+          "wall_seconds": 6.72,
+          "error": null
+        }
+      }
+    }
+  ]
+}

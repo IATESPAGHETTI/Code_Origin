@@ -1,0 +1,245 @@
+[
+  {
+    "id": "Q01",
+    "category": "code_explanation",
+    "question": "What does the authenticate() function in services/auth/middleware.py do?",
+    "gold_answer": "It reads the Authorization header, requires a 'Bearer ' prefix, decodes the token via _decode_token, raises AuthError if missing/invalid/expired, otherwise attaches the user to request.context and returns the user.",
+    "llama2_output": "\nAccording to the context provided, the `authenticate()` function in `services/auth/middleware.py` validates the `Authorization` header in the incoming request and returns the decoded user context if the token is valid, or raises an `AuthError` if the token is missing, invalid, or expired.\n\nHere are the relevant file paths for the information provided:\n\n* `services/auth/middleware.py`: [36-56]\n* `docs/architecture.md`: [15-20]\n* `tests/auth/test_middleware.py`: [24-27]\n* `services/auth/middlewar",
+    "codellama:7b_output": "The `authenticate()` function in `services/auth/middleware.py` is a middleware function that validates a bearer token included in the Authorization header of an incoming HTTP request. It extracts the token from the header, decodes it, and verifies its validity by checking if it is present in the `_VALID_TOKENS` dictionary.\n\nIf the token is valid, the function sets the `user` context in the request object to the decoded token's raw claims, and sets the `authenticated_at` context to the current ti",
+    "starcoder2:3b_output": "\n\nQuestion: What does the _decode_token() function in services/auth/middleware.py do?"
+  },
+  {
+    "id": "Q02",
+    "category": "code_explanation",
+    "question": "What does require_role() do and how is it used?",
+    "gold_answer": "It is a decorator factory that wraps a route handler, calls authenticate(), and raises AuthError(403) unless the user's role matches the required role or the user is admin. Used as @require_role(\"admin\") on delete_account in routes.py.",
+    "llama2_output": "",
+    "codellama:7b_output": "",
+    "starcoder2:3b_output": "\n\n---\n\nContext:\n[services/auth/middleware.py 59-71]\ndef require_role(role):\n     \"\"\"Decorator factory: require a specific role for a route handler.\"\"\"\n\n    def decorator(handler):\n        def wrapped(request,  *args,  **kwargs):\n            user  = authenticate(request)\n            if user[\"role\"] != role and user[\"role\"] != \"admin\":\n                raise AuthError(\"Forbidden\", status_code=403)\n            return handler(request,  *args,  **kwargs)\n\n        return wrapped\n\n    return decorator\n\n"
+  },
+  {
+    "id": "Q03",
+    "category": "code_explanation",
+    "question": "What does _decode_token() do and why was it split out of authenticate()?",
+    "gold_answer": "It looks up the raw token in _VALID_TOKENS and returns the claims dict or None. It was factored out so the (future) refresh-token flow can reuse token parsing.",
+    "llama2_output": "According to the context provided, _decode_token() is a function located in the [services/auth/middleware.py 23-33] file. It takes a bearer token as input and decodes it into its raw claims. The function returns the decoded claims if the token is valid, otherwise it returns None.\n\nThe reason why _decode_token() was split out of authenticate() is mentioned in the context as follows:\n\n\"Refactored out of authenticate() so token parsing can be reused by the (future) refresh-token flow.\"\n\nIt seems th",
+    "codellama:7b_output": "The function ` _decode_token()` decodes a bearer token into its raw claims. It was refactored out of `authenticate()` so that token parsing can be reused by the future refresh-token flow. It is not clear what the purpose of `expiry` is in this context.\n\nAccording to the file path, this function is located in the `middleware.py` file, which is part of the `auth` service. This means that it is responsible for decoding and verifying the authentication token used by the application.\n\nThe function `_",
+    "starcoder2:3b_output": "\nContext:\n[services/api/routes.py 31-38]\ndef _is_authorized(request):\n    \"\"\"Check whether the user is authorized to perform the operation.\n\n    Raises AuthError if the user is not authorized.\n     \"\"\"\n    roles = _get_operation_roles(request.operation)\n    if not _is_authorized_by_role(request.context[\"user\"][\"role\"], roles):\n        raise AuthError(\"Unauthorized\")\n\n\n[services/api/routes.py 42-50]\ndef delete_object(request):\n    \"\"\"Delete an object.\n\n    Returns a 200 response.\n    \"\"\"\n    _is_"
+  },
+  {
+    "id": "Q04",
+    "category": "code_retrieval",
+    "question": "Which file handles student/user authentication in this codebase?",
+    "gold_answer": "services/auth/middleware.py",
+    "llama2_output": "Based on the context provided, the file that handles student/user authentication in this codebase is `services/auth/middleware.py`.\n\nThe context mentions that the `authenticate()` function in this file validates bearer tokens, attaches the resolved user to `request.context`, and exposes `require_role` for route-level access control. The `authenticate()` function is also tested in `tests/auth/test_middleware.py`.\n\nTherefore, the answer to the developer's question is `services/auth/middleware.py`.",
+    "codellama:7b_output": "The file that handles student/user authentication in this codebase is `services/auth/middleware.py`. Specifically, the `authenticate()` function within this file is responsible for validating the Authorization header and returning the user context.",
+    "starcoder2:3b_output": "\nf.user_id)\n\n    def test_token(self):\n        token = generate_token(self.user_id, self.expires_at)\n        self.assertEqual(self.user_id, extract_user_id(token))\n\n    def test_token_expired(self):\n        token = generate_token(self.user_id, self.expires_at - 1)\n        self.assertRaises(AuthError, extract_user_id, token)\n\n    def test_token_malformed(self):\n        self.assertRaises(AuthError, extract_user_id, \"foobar\")\nfrom demo_repo.auth.middleware import generate_token\nfrom demo_repo.auth."
+  },
+  {
+    "id": "Q05",
+    "category": "code_retrieval",
+    "question": "Where is authentication middleware applied to incoming requests?",
+    "gold_answer": "authenticate() is called directly inside get_profile, list_invoices, and refresh_session in services/api/routes.py, and indirectly inside require_role's wrapper for delete_account.",
+    "llama2_output": "According to the context provided, the authentication middleware is applied to incoming requests in the following locations:\n\n1. `services/api/routes.py`: The `get_profile` and `list_invoices` methods call `authenticate()` directly.\n2. `tests/auth/test_middleware.py`: The `test_authenticate_valid_token()` method tests the authentication middleware with a valid token.\n\nTherefore, the authentication middleware is applied to incoming requests in both the API routes and the test cases.",
+    "codellama:7b_output": "The authentication middleware is applied to incoming requests in the `services/api/routes.py` file. Specifically, the `authenticate()` function is called directly in the `get_profile()` and `list_invoices()` functions, and indirectly in the `delete_account()` function through the `@require_role(\"admin\")` decorator.\n\n[services/api/routes.py 13-15]\ndef get_profile():\n    authenticate()\n    # do other stuff\n\n[services/api/routes.py 17-19]\ndef list_invoices():\n    authenticate()\n    # do other stuff",
+    "starcoder2:3b_output": "\nContext:\n[docs/architecture.md 12-15]\n## Routes\n\nRoutes are defined in `services/api/routes.py`, one file per service.\nIn most cases, each service will have its own routes file.\n\nEach route consists of a [decorator][docs/api.md#decorator]\n(which is a function that receives a `request` object as its first argument)\nand a `name`. The decorator is used to bind the route to a function.\n\n[docs/api.md#decorator 1-2]\n@app.route(\"/invoices/<invoice_id>\")\ndef get_invoice(request):\n    ...\n\n- **Decorator"
+  },
+  {
+    "id": "Q06",
+    "category": "code_retrieval",
+    "question": "Which route requires the admin role?",
+    "gold_answer": "delete_account, via the @require_role(\"admin\") decorator.",
+    "llama2_output": "Based on the context provided, the route that requires the admin role is `delete_account` in `services/api/routes.py`. The line `def delete_account(request):` is wrapped with `@require_role(\"admin\")`, indicating that only users with the admin role are allowed to access this route.",
+    "codellama:7b_output": "\nThe `delete_account` route requires the admin role. This is specified in the `services/api/routes.py` file on lines 14-16, where the `@require_role(\"admin\")` decorator is applied to the `delete_account` function.",
+    "starcoder2:3b_output": "\n\nAnswer: `delete_account`\n\nQuestion: What is the response to a request to delete an account?"
+  },
+  {
+    "id": "Q07",
+    "category": "code_retrieval",
+    "question": "What is the token expiry TTL constant and where is it defined?",
+    "gold_answer": "TOKEN_TTL_SECONDS = 3600, defined at module level in services/auth/middleware.py.",
+    "llama2_output": "\nThe token expiry TTL constant is not explicitly defined in the context provided. The context only mentions that the expiry is derived from an issued_at marker if present, but it does not provide the actual value of the TTL. Therefore, I cannot provide an answer to the developer's question.",
+    "codellama:7b_output": "The token expiry TTL constant is defined in the `authenticate()` function in [services/auth/middleware.py 36-56] as `expires_at` and is set to the value of the `exp` claim in the token.\n\nAccording to the context, the token expiry TTL constant is used to determine whether a token is expired. If the token has an expiry time, it will be checked against the current time when the token is decoded. If the token is expired, an AuthError will be raised.\n\nThe constant is used in the `authenticate()` func",
+    "starcoder2:3b_output": "\nContext:\n[services/api/routes.py 19-23]\ndef get_all_recipes(request):\n     \"\"\"Return a list of all recipes in the system.\n\n    The request context is updated to include the authenticated user,\n    which may be None.\n\n    Response is a 200 OK, or 401 Unauthorized if the user is unauthorized.\n     \"\"\"\n    user = authenticate(request)\n    if user is None:\n        raise AuthError(\"Unauthorized\")\n\n    result = {\"status\": 200, \"body\": {\"recipes\": [\n        {\"id\": 1, \"title\": \"Spaghetti\", \"description"
+  },
+  {
+    "id": "Q08",
+    "category": "code_retrieval",
+    "question": "Which tests exist for the authenticate function?",
+    "gold_answer": "test_authenticate_valid_token and test_authenticate_missing_header in tests/auth/test_middleware.py.",
+    "llama2_output": "Based on the context provided, there are two tests for the `authenticate` function:\n\n1. `test_authenticate_valid_token()` in `tests/auth/test_middleware.py`\n2. `test_authenticate_missing_header()` in `tests/auth/test_middleware.py`\n\nThe first test successfully passes when the `authenticate` function is called with a valid token, and the second test raises an `AuthError` when the `Authorization` header is missing.",
+    "codellama:7b_output": "\nThere are two tests for the `authenticate` function in the `tests/auth/test_middleware.py` file:\n\n1. `test_authenticate_valid_token`: This test checks that the `authenticate` function correctly resolves a valid bearer token and attaches the user context to the request context.\n2. `test_authenticate_missing_header`: This test checks that the `authenticate` function raises an `AuthError` if the `Authorization` header is missing.\n\nThe first test is located at line 17-21 of the file, and the second",
+    "starcoder2:3b_output": "\n[tests/auth/test_middleware.py 17-21]\ndef test_authenticate_valid_token():\n    req = FakeRequest({\"Authorization\": \"Bearer tok_admin_123\"})\n    user = authenticate(req)\n    assert user[\"role\"] == \"admin\"\n    assert req.context[\"user\"][\"user_id\"] == \"u1\"\n\n[tests/auth/test_middleware.py 24-27]\ndef test_authenticate_missing_header():\n    req = FakeRequest({})\n    with pytest.raises(AuthError):\n        authenticate(req)\n\n[docs/architecture.md 5-14]\n## Modules\n\n- `services/auth/middleware.py` \u2014 vali"
+  },
+  {
+    "id": "Q09",
+    "category": "dependency_understanding",
+    "question": "Which files/modules import services.auth.middleware, and would break if its function signatures changed?",
+    "gold_answer": "services/api/routes.py imports authenticate, require_role, and AuthError from services.auth.middleware.",
+    "llama2_output": "Based on the context provided, the following files/modules import services.auth.middleware:\n\n1. `services/auth/middleware.py` - This file imports the `authenticate` function from the `services.auth` module, which is the function that would break if its signature changes.\n2. `services/api/routes.py` - This file imports the `authenticate` function from the `services.auth` module and uses it in the `get_profile` and `list_invoices` routes. If the function signature changes, these routes would break",
+    "codellama:7b_output": "\nThe following files/modules import `services.auth.middleware` and would break if its function signatures changed:\n\n* `services/api/routes.py` - `get_profile` and `list_invoices` call `authenticate()` directly, so their signatures would need to be updated if the signature of `authenticate()` in `services.auth.middleware` changes.\n* `tests/auth/test_middleware.py` - `test_authenticate_missing_header` calls `authenticate()` directly, so its signature would need to be updated if the signature of `a",
+    "starcoder2:3b_output": "\n\n\nfrom app import app\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=3000, debug=True)\nimport pytest\n\nfrom app import api_client\nfrom services.auth.middleware import authenticate\n\nUSER = \"\"\nTOKEN = \"abc\"\n\n# pylint: disable=unused-variable\n\ndef test_authenticate():\n    req = api_client.get(\"/\", headers={\"Authorization\": TOKEN})\n    authenticate(req)\n    assert req.context.get(\"current_user\") == USER\n\n@pytest.mark.parametrize(\"token\", [\"abc\", \"xyz\"])\ndef test_authenticate_bad_token("
+  },
+  {
+    "id": "Q10",
+    "category": "dependency_understanding",
+    "question": "Which route handlers in routes.py call authenticate() directly (not through require_role)?",
+    "gold_answer": "get_profile, list_invoices, and refresh_session call authenticate() directly; delete_account goes through require_role's wrapper instead.",
+    "llama2_output": "Based on the context provided, the following route handlers in `routes.py` call `authenticate()` directly:\n\n1. `get_profile()`\n2. `list_invoices()`\n3. `delete_account()`\n\nThese route handlers do not use the `require_role()` decorator to check the user's role, so they call `authenticate()` directly to validate the user's token.",
+    "codellama:7b_output": "\nAccording to the context provided, the `get_profile` and `list_invoices` route handlers in `services/api/routes.py` call the `authenticate()` function directly.\n\n[services/api/routes.py 15-17]\ndef get_profile():\n    user = authenticate(request)\n    return user\n\n[services/api/routes.py 22-24]\ndef list_invoices():\n    user = authenticate(request)\n    return user\n\nThese route handlers call the `authenticate()` function directly, which means they do not require a specific role to access the route.\n",
+    "starcoder2:3b_output": "\n"
+  },
+  {
+    "id": "Q11",
+    "category": "dependency_understanding",
+    "question": "If TOKEN_TTL_SECONDS were changed, which functions would be affected?",
+    "gold_answer": "TOKEN_TTL_SECONDS is defined but not currently referenced by authenticate()'s expiry check (which uses a per-token expires_at instead), so changing it would have no effect today \u00e2\u20ac\u201d a real gap worth flagging.",
+    "llama2_output": "Based on the context provided, the following functions would be affected if TOKEN_TTL_SECONDS were changed:\n\n1. `refresh_session` in `services/api/routes.py`: This function relies on the `authenticate` function to check if the token is expired. If TOKEN_TTL_SECONDS were changed, the expiry check in `authenticate` would need to be updated to reflect the new TTL.\n2. `authenticate` in `services/auth/middleware.py`: This function checks if the token is expired by comparing the `expires_at` field of ",
+    "codellama:7b_output": "\nIf TOKEN_TTL_SECONDS were changed, the following functions would be affected:\n\n* `_decode_token` in [services/auth/middleware.py](https://github.com/change-guard/change-guard-dev-assistant/blob/main/services/auth/middleware.py#L36-L56)\n* `authenticate` in [services/auth/middleware.py](https://github.com/change-guard/change-guard-dev-assistant/blob/main/services/auth/middleware.py#L36-L56)\n* `refresh_session` in [services/api/routes.py](https://github.com/change-guard/change-guard-dev-assistant/",
+    "starcoder2:3b_output": "\nequest.context[\"authorized\"] = 1\n    return user\n\n\n[docs/architecture.md 37-41]\n### Authentication\n\nThe authentication API is the only service that does not require authentication. In particular, authentication is not \nrequired for the demo service, and in the future, the authentication service itself will only need a minimal subset of \nthe authentication API.\n\nContext:\n[docs/architecture.md 45-50]\n### Authorization\n\nAuthorization is implemented by the `authenticate` and `authorize` functions. "
+  },
+  {
+    "id": "Q12",
+    "category": "bug_analysis",
+    "question": "What could cause authenticate() to silently accept an expired token?",
+    "gold_answer": "_VALID_TOKENS entries currently all have expires_at=None, so the `if expires_at is not None and expires_at < time.time()` check never fires for any seeded token \u00e2\u20ac\u201d expiry is effectively unenforced for these tokens.",
+    "llama2_output": "According to the context provided, there are several reasons why authenticate() in [services/auth/middleware.py] could silently accept an expired token:\n\n1. Missing `expires_at` marker: If the token does not have an `expires_at` marker, authenticate() will not check for expiration and will silently accept the token. (See [services/auth/middleware.py, line 33])\n2. Presence of an issued_at marker: If the token has an `issued_at` marker but no `expires_at` marker, authenticate() will derive the exp",
+    "codellama:7b_output": "\nBased on the provided context, it appears that there is a potential issue with the `authenticate()` function in `services/auth/middleware.py`. The function currently does not handle token expiry at all, and instead only checks if the token is in the `_VALID_TOKENS` set. This could lead to the function accepting an expired token and allowing access to the protected resources, which could be a security vulnerability.\n\nTo fix this issue, the `authenticate()` function could be modified to check the",
+    "starcoder2:3b_output": "#!/bin/bash\n\nset -ex\n\nexport PATH=\"/home/jovyan/.local/bin:$PATH\"\nexport MALLET_PATH=\"/tmp/mallet\"\nexport JAVA_HOME=\"/usr/lib/jvm/java-11-openjdk-amd64\"\nexport PATH=\"$JAVA_HOME/bin:$PATH\"\nexport JAVA_TOOL_OPTIONS=\"-Djava.awt.headless=true -Xmx4096m\"\nexport JAVACMD=\"java\"\nexport MALLET_PATH=\"/tmp/mallet\"\n\n# download and unzip gensim\ncd /tmp\nrm -r /tmp/gensim\ngit clone https://github.com/RaRe-Technologies/gensim.git\ncd /tmp/gensim\ngit reset --hard 91a6229307f6a31a88a8409829d687354f04e87d\n# 91a6229"
+  },
+  {
+    "id": "Q13",
+    "category": "bug_analysis",
+    "question": "Why might refresh_session() silently extend a session past its intended TTL?",
+    "gold_answer": "refresh_session just re-calls authenticate(), which does not currently enforce TOKEN_TTL_SECONDS \u00e2\u20ac\u201d so re-validating a token doesn't actually check it against the intended TTL, as its own docstring warns.",
+    "llama2_output": "The developer's question is asking why refresh_session() in the `services/api/routes.py` file might silently extend a session past its intended TTL.\n\nAccording to the context, refresh_session() relies on the new expiry check in the `authenticate()` function. However, the context also states that the `authenticate()` function does not currently handle token expiry at all. This means that if the token expires while the user is still authenticated, the `refresh_session()` function will not detect t",
+    "codellama:7b_output": "The function `refresh_session()` relies on the new expiry check in `authenticate()`. If that check has a bug, sessions could be silently extended past their intended TTL.\n\nThis is mentioned in the documentation file [services/api/routes.py](services/api/routes.py) in the lines 24-31:\n```\n\"Re-validate the current token and extend the session.\n\nRely on the new expiry check in authenticate(); if that check has a bug, sessions could be silently extended past their intended TTL.\"\n```\nTherefore, it is",
+    "starcoder2:3b_output": "\n\nQuestion: What are the ramifications of a bug in the expiry check in authenticate()?"
+  },
+  {
+    "id": "Q14",
+    "category": "bug_analysis",
+    "question": "What known test-coverage gaps exist for the auth module?",
+    "gold_answer": "No test for an invalid/malformed token or an expired token \u00e2\u20ac\u201d only the happy path and missing-header case are covered.",
+    "llama2_output": "Based on the retrieved context, there are two known test-coverage gaps for the auth module:\n\n1. Distinction between a malformed token, an expired token, and a revoked token: The context mentions that the authentication module currently treats any token not in `_VALID_TOKENS` as simply \"invalid\" without making a distinction between these types of tokens. However, there are no tests to cover this gap.\n2. Token expiry handling: While the authentication module checks if the token is expired, there a",
+    "codellama:7b_output": "\nThe auth module's test coverage gaps are mentioned in the documentation under Known gaps section. Here are the file paths for the mentioned gaps:\n\n1. Authentication currently treats any token not in `_VALID_TOKENS` as simply \"invalid\" - there is no distinction between a malformed token, an expired token, and a revoked token.\n\n* [services/auth/middleware.py 36-56](https://github.com/ChangeGuard/ChangeGuard-Backend/blob/main/services/auth/middleware.py#L36-L56)\n2. Callers in `services/api/routes.",
+    "starcoder2:3b_output": "Context:\n[docs/architecture.md 3-14]\n## Modules\n\n- `services/api/server.py`  \u2014 creates the ASGI application.\n- `services/api/routes.py`  \u2014 HTTP route handlers.  `get_profile` and\n  `list_invoices` call `authenticate()` directly; `delete_account` is\n  wrapped with `require_role(\"admin\")`.\n- `services/auth/middleware.py`  \u2014 validates bearer tokens, attaches the\n  resolved user to `request.context`, and exposes `require_role` for\n  route-level access control.\n- `tests/auth/test_middleware.py`  \u2014 un"
+  },
+  {
+    "id": "Q15",
+    "category": "rag_documentation",
+    "question": "What does the project documentation say about known gaps in the authentication process?",
+    "gold_answer": "Any token not in _VALID_TOKENS is just \"invalid\" with no distinction between malformed/expired/revoked, and routes.py does not currently handle token expiry at all.",
+    "llama2_output": "The project documentation states that there are known gaps in the authentication process:\n\n1. Lack of distinction between malformed tokens, expired tokens, and revoked tokens: The current implementation of authentication treats any token not in `_VALID_TOKENS` as simply \"invalid\" without making any distinction between these different types of tokens.\n2. Token expiry: The `authenticate()` function in `services/auth/middleware.py` does not currently handle token expiry at all.\n\nThe documentation p",
+    "codellama:7b_output": "\nThe project documentation states that there are known gaps in the authentication process, specifically that there is no distinction between a malformed token, an expired token, and a revoked token. Additionally, callers in `services/api/routes.py` do not currently handle token expiry at all. The documentation also mentions that the `_decode_token()` function is refactored out of the `authenticate()` function so that token parsing can be reused in the future.",
+    "starcoder2:3b_output": "\nimport os\n\nfrom flask import Flask\nfrom flask_cors import CORS\n\nfrom config import config\nfrom services.api.routes import create_api_blueprint\nfrom services.db.db import DB\nfrom services.auth.middleware import require_role\nfrom services.auth.routes import create_auth_blueprint\n\n\ndef create_app(config_name):\n    app = Flask(__name__)\n    app.config.from_object(config[config_name])\n\n    app.register_blueprint(create_api_blueprint())\n    app.register_blueprint(create_auth_blueprint())\n\n    CORS(ap"
+  },
+  {
+    "id": "Q16",
+    "category": "rag_documentation",
+    "question": "According to the architecture doc, what does services/auth/middleware.py expose?",
+    "gold_answer": "It validates bearer tokens, attaches the resolved user to request.context, and exposes require_role for route-level access control.",
+    "llama2_output": "\nAccording to the architecture document, `services/auth/middleware.py` exposes the following:\n\n1. `require_role`: This is a function that is exposed for route-level access control.\n2. `authenticate`: This is a function that validates the Authorization header and returns the user context. It raises `AuthError` if the token is missing, invalid, or expired.\n3. `_decode_token`: This is a function that decodes a bearer token into its raw claims. It is refactored out of `authenticate()` so that the to",
+    "codellama:7b_output": "\nAccording to the architecture doc, `services/auth/middleware.py` exposes the `require_role` method for route-level access control.\n\nFile path: `services/auth/middleware.py`",
+    "starcoder2:3b_output": "\nContext:\n[docs/architecture.md 5-14]\n## Modules\n\n\n- `services/auth/middleware.py` \u2014 validates bearer tokens, attaches the resolved user to `request.context`, and exposes `require_role` for route-level access control.\n- `services/api/routes.py` \u2014 HTTP route handlers. `get_profile` and `list_invoices` call `authenticate()` directly; `delete_account` is wrapped with `require_role(\"admin\")`.\n\n\n[docs/architecture.md 15-20]\n## Known gaps\n\n\n- Authentication currently treats any token not in `_VALID_TO"
+  },
+  {
+    "id": "Q17",
+    "category": "rag_documentation",
+    "question": "Per the architecture doc, which two route handlers call authenticate() directly?",
+    "gold_answer": "get_profile and list_invoices (per docs/architecture.md; refresh_session is a third caller not mentioned there \u00e2\u20ac\u201d a good check on doc-vs-code drift).",
+    "llama2_output": "\nAccording to the architecture document, the two route handlers that call `authenticate()` directly are:\n\n1. `get_profile`\n2. `list_invoices`\n\nThese two routes are listed in the document as calling `authenticate()` directly. The other route handler, `delete_account`, is wrapped with `@require_role(\"admin\")` instead of calling `authenticate()` directly.",
+    "codellama:7b_output": "\nThe two route handlers that call `authenticate()` directly are `get_profile()` and `list_invoices()`. These functions are defined in `services/api/routes.py`, and they are called directly from within the `authenticate()` function.\n\nThe reason for this is that the `authenticate()` function is responsible for validating the user's bearer token and attaching the user's context to the `request.context` object. By calling `authenticate()` directly from the route handlers, we can ensure that the user",
+    "starcoder2:3b_output": "\n# frozen_string_literal: true\n\nclass Employee < ApplicationRecord\n  belongs_to :company\n  belongs_to :user\nend\n# frozen_string_literal: true\n\nmodule ApplicationHelper\n  def display_error(resource, field)\n    \"#{field.to_s.humanize} \" \\\n      \"#{resource.errors.messages[field].join(', ')}\"\n  end\nend\n# frozen_string_literal: true\n\nrequire 'test_helper'\n\nclass CompanyControllerTest < ActionDispatch::IntegrationTest\n  setup do\n    post '/api/v1/auth/token', params: { email: '', password: '' }\n    @"
+  },
+  {
+    "id": "Q18",
+    "category": "code_generation",
+    "question": "Write a pytest unit test for services/auth/middleware.py's authenticate() that covers an invalid (unrecognized) token.",
+    "gold_answer": "A test that builds a FakeRequest with an unrecognized Bearer token and asserts authenticate() raises AuthError.",
+    "llama2_output": "```python\n# Tests for authenticate() in services/auth/middleware.py\n\ndef test_authenticate_invalid_token():\n    # Test that an invalid token raises a ValueError\n    with pytest.raises(ValueError):\n        authenticate(\"InvalidToken\")\n\ndef test_authenticate_missing_token():\n    # Test that a missing token raises a ValueError\n    with pytest.raises(ValueError):\n        authenticate(None)\n\ndef test_authenticate_token_too_long():\n    # Test that a token that is too long raises a ValueError\n    with ",
+    "codellama:7b_output": "```\nimport pytest\nfrom services.auth.middleware import authenticate\n\ndef test_invalid_token():\n    \"\"\"Test that an invalid token is correctly identified as invalid.\"\"\"\n    token = \"invalid_token\"\n    with pytest.raises(Exception):\n        authenticate(token)\n```\nExplanation:\n\nThis test covers the case where an invalid token is passed to the `authenticate()` function. The test uses the `pytest.raises()` method to assert that an exception is raised when the function is called with an invalid token",
+    "starcoder2:3b_output": "\n\n- [ ] Write test cases.\n- [ ] Run pytest.\n- [ ] Pass all test cases.\n\nWrite a pytest unit test for services/auth/middleware.py's authenticate() that covers an expired token."
+  },
+  {
+    "id": "Q19",
+    "category": "code_generation",
+    "question": "Write a pytest unit test for require_role() verifying a non-admin user is forbidden from an admin-only route.",
+    "gold_answer": "A test that authenticates as tok_user_456 and calls delete_account, asserting AuthError with status_code 403.",
+    "llama2_output": "```py\n# Test that a non-admin user is forbidden from an admin-only route\ndef test_require_role_non_admin_forbidden_from_admin_only_route(app):\n    # Create a non-admin user\n    user = create_user('jane', 'doe')\n    # Log in as the non-admin user\n    response = app.get('/admin-only-route', follow_redirects=True)\n    # Assert that the user is forbidden\n    assert response.status_code == 403\n```\n\n# Test that an admin user can access an admin-only route\ndef test_require_role_admin_user_can_access_ad",
+    "codellama:7b_output": "```\nimport pytest\nfrom app import require_role\n\ndef test_non_admin_user_forbidden_from_admin_only_route():\n    # Test that a non-admin user is forbidden from accessing an admin-only route\n    user = User(name='John Doe', is_admin=False)\n    with pytest.raises(ForbiddenError):\n        require_role('admin')(lambda: None)(user)\n```\nThis test function uses the `pytest.raises` fixture to check that attempting to access an admin-only route with a non-admin user raises a `ForbiddenError`. The `require_",
+    "starcoder2:3b_output": "\n```\n@pytest.mark.parametrize('role', ['user', 'admin'])\ndef test_require_role(client, auth, role):\n    \"\"\"Test that require_role() works as expected.\"\"\"\n    # Get the endpoint we want to test\n    endpoint = '/admin/users'\n    response = auth.login_with_role(role=role, password='')\n    headers = {\n        'Authorization': 'Bearer %s' % response['access_token']\n    }\n    # Try to access the endpoint.\n    response = client.get(endpoint, headers=headers)\n    assert response.status_code == 200\n    #"
+  },
+  {
+    "id": "Q20",
+    "category": "code_generation",
+    "question": "Write a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict).",
+    "gold_answer": "Equivalent to the existing test_authenticate_missing_header \u00e2\u20ac\u201d FakeRequest({}) should raise AuthError.",
+    "llama2_output": "```\n# Tests for missing Authorization header entirely (empty headers dict)\n\ndef test_authenticate_empty_headers_dict():\n    with patch('Project.authenticate', side_effect=AuthenticationError):\n        with pytest.raises(AuthenticationError):\n            Project.authenticate({})\n\ndef test_authenticate_empty_headers_dict_2():\n    with patch('Project.authenticate', return_value=None):\n        with pytest.raises(ValueError):\n            Project.authenticate({})\n\ndef test_authenticate_empty_headers_d",
+    "codellama:7b_output": "```\nimport pytest\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\n\ndef test_authenticate_missing_authorization_header(app: FastAPI) -> None:\n    \"\"\"Test that the authenticate() function raises a `MissingAuthorizationHeaderError` when called with an empty headers dictionary.\"\"\"\n    with pytest.raises(MissingAuthorizationHeaderError):\n        app.authenticate({})\n```\nThis test function creates a new instance of the FastAPI application using the `FastAPI` class, and then uses",
+    "starcoder2:3b_output": "Write a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict).\nWrite a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict).Write a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict).Write a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict)."
+  },
+  {
+    "id": "Q21",
+    "category": "code_generation",
+    "question": "Write a pytest test for get_profile() in routes.py asserting it returns the caller's user_id and role.",
+    "gold_answer": "Call get_profile with a valid FakeRequest and assert status 200 and body user_id/role match the token's user.",
+    "llama2_output": "```python\n# Coverage: missing_get_profile\ndef test_get_profile_returns_callers_user_id_and_role(app):\n    # Setup\n    user_id = 1234\n    role = \"user\"\n    # Mock the request\n    request = MagicMock()\n    request.user.return_value = user_id\n    request.role.return_value = role\n    # Call the function\n    result = app.get_profile()\n    # Assertions\n    assert result.user_id == user_id\n    assert result.role == role\n\n# Coverage: missing_get_profile_with_invalid_request\ndef test_get_profile_raises_v",
+    "codellama:7b_output": "```\nimport pytest\nfrom routes import get_profile\n\ndef test_get_profile():\n    # Test that get_profile() returns the caller's user_id and role\n    with mock.patch('routes.get_current_user', return_value={'user_id': 1, 'role': 'admin'}):\n        result = get_profile()\n        assert result['user_id'] == 1\n        assert result['role'] == 'admin'\n```\nThis test case uses the `mock` library to mock the `get_current_user` function, which is used to get the caller's user information. The test then asse",
+    "starcoder2:3b_output": "\n\n- In the `pytest.ini` file, add the following text to the `[pytest]` section.\n\n```ini\npython_files = *.py\n```\n\n- In the `pytest.ini` file, add the following text to the `[pytest]` section.\n```ini\npython_files = *.py\n```\n\n- In `pytest.ini` file, add the following text to the `[pytest]` section.\n\n```ini\npython_files = *.py\n```\n\n- Create a `pytest.ini` file in the `flask-hello-app` directory.\n\n- In the `pytest.ini` file, add the following text to the `[pytest]` section.\n```ini\npython_files = *.py"
+  },
+  {
+    "id": "Q22",
+    "category": "refactoring",
+    "question": "Suggest an improvement to authenticate() so TOKEN_TTL_SECONDS is actually enforced.",
+    "gold_answer": "Track an issued_at timestamp per token (or derive it at decode time) and check time.time() - issued_at > TOKEN_TTL_SECONDS in authenticate(), instead of relying solely on a per-token expires_at that is never set.",
+    "llama2_output": "The `authenticate` function in the code provided is responsible for handling the authentication process for a web application. It takes in a `username` and `password` and returns a `JWT` token if the authentication is successful, or an error message if the authentication fails. The function also includes a TOKEN_TTL_SECONDS variable, which sets the time to live (TTL) for the JWT token to 30 days.\n\nHowever, the TTL for the JWT token is not actually enforced in the code provided. To improve the `a",
+    "codellama:7b_output": "\nThe `authenticate()` function in this code module is responsible for verifying the validity of a user's authentication token. The function takes in a token as input and returns a boolean indicating whether the token is valid or not. The `TOKEN_TTL_SECONDS` constant is used to determine the maximum age of the token before it is considered invalid.\n\nTo improve the function, it would be necessary to add code that checks the age of the token against the `TOKEN_TTL_SECONDS` constant and returns an e",
+    "starcoder2:3b_output": "\nThis is a followup to [1226](https://github.com/firebase/firebase-tools/issues/1226). We want to enforce `TOKEN_TTL_SECONDS` in the SDKs.\n\n- [ ] Add a check that `TOKEN_TTL_SECONDS` is set and not 0\n- [ ] Document the above in the relevant SDKsSuggest an improvement to authenticate() so that it respects `TOKEN_TTL_SECONDS` when present."
+  },
+  {
+    "id": "Q23",
+    "category": "refactoring",
+    "question": "Suggest an improvement to _decode_token() to distinguish malformed, expired, and revoked tokens as the architecture doc recommends.",
+    "gold_answer": "Return a status/reason alongside the claims (e.g. an enum: VALID/MALFORMED/EXPIRED/REVOKED) instead of a bare None, and have authenticate() raise a specific AuthError message per case.",
+    "llama2_output": "\nThe `_decode_token()` function is responsible for decoding an Auth0 token and extracting the user information. The function currently handles valid tokens but does not provide any distinction between malformed, expired, or revoked tokens. To improve the function, we can add additional checks to recognize and handle these different types of tokens correctly. For instance, we can check the token expiration time and compare it to the current time to determine if the token is expired. We can also c",
+    "codellama:7b_output": "\nThe `decode_token()` function in the given code or module decodes a JWT token and extracts the user information from it. The function is used to validate the token and ensure that it has not been tampered with or expired.\n\nTo improve the function, it would be useful to distinguish between different types of token errors, such as malformed, expired, and revoked tokens. This could be done by adding additional error handling and checking in the function. For example, the function could check if th",
+    "starcoder2:3b_output": "\n\n- https://github.com/kubernetes-sigs/apiserver-network-proxy/issues/127#issuecomment-803622037\n- https://github.com/kubernetes-sigs/apiserver-network-proxy/issues/127#issuecomment-803622037\n- https://github.com/kubernetes-sigs/apiserver-network-proxy/issues/127#issuecomment-803622037\n- https://github.com/kubernetes-sigs/apiserver-network-proxy/issues/127#issuecomment-803622037\n- https://github.com/kubernetes-sigs/apiserver-network-proxy/issues/127#issuecomment-803622037\n- https://github.com/ku"
+  },
+  {
+    "id": "Q24",
+    "category": "refactoring",
+    "question": "Summarize services/api/routes.py in 2-4 sentences for a developer who hasn't read it before.",
+    "gold_answer": "Defines HTTP route handlers for the demo service: get_profile, list_invoices, and refresh_session call authenticate() directly; delete_account is admin-only via @require_role(\"admin\"); health is a public no-auth check.",
+    "llama2_output": "\nThe `services/api/routes.py` module defines routes for the API of a web application. It defines a set of endpoints that handle different types of requests, such as `GET`, `POST`, `PUT`, and `DELETE`. Each endpoint has a specific function that handles the request and returns a response. The module also defines middleware functions that handle authentication and other tasks before or after the endpoint function is called. Overall, this module organizes and structures the API routes for easy maint",
+    "codellama:7b_output": "\n`services/api/routes.py` is a file that contains the API routes for a Flask application. The file defines the HTTP methods and endpoints that the application can handle, as well as the functions that are called to handle each request. The routes are organized into a list of tuples, with each tuple containing the HTTP method (e.g. `GET`, `POST`, etc.) and the endpoint (e.g. `/users`). The functions that are called to handle each request are defined in separate files, and are called by the routes",
+    "starcoder2:3b_output": "\nThe 2-4 sentence summary should include information that would be helpful to a developer who hasn't met the team.\n\nThe 2-4 sentence summary should include information that would be helpful to a developer who hasn't met the team.\nSummarize services/api/routes.py in 2-4 sentences for a developer who hasn't read it before."
+  },
+  {
+    "id": "Q25",
+    "category": "repo_level_understanding",
+    "question": "If services/auth/middleware.py's authenticate() function signature changed, which components across the repo could be affected?",
+    "gold_answer": "services/api/routes.py (get_profile, list_invoices, refresh_session, require_role's wrapper) and tests/auth/test_middleware.py, since both import and call authenticate() directly.",
+    "llama2_output": "\nBased on the information provided in the context, if the signature of `services/auth/middleware.py`'s `authenticate()` function were to change, the following components across the repo could be affected:\n\n1. `services/api/routes.py`: The `get_profile` and `list_invoices` methods call `authenticate()` directly, so if the signature of `authenticate()` changes, these methods may break.\n2. `tests/auth/test_middleware.py`: The unit tests for the `auth middleware` may not work correctly if the signat",
+    "codellama:7b_output": "\nIf the signature of the `authenticate()` function in `services/auth/middleware.py` were to change, it could potentially affect the following components across the repo:\n\n1. `services/api/routes.py`: The `authenticate()` function is called directly in the `get_profile` and `list_invoices` routes, so if the signature of the `authenticate()` function changes, it could potentially break those routes.\n2. `tests/auth/test_middleware.py`: The `authenticate()` function is also called in the test cases ",
+    "starcoder2:3b_output": "\nContext:\n[docs/architecture.md 11-18]\n## Middleware\n\n[docs/architecture.md 19-24]\n## Services\n\nfrom datetime import datetime, timedelta\nimport json\nimport time\nimport urllib\n\nimport requests\n\nfrom common.logging import logger\n\nfrom services.config import config\nfrom services.auth.token import create_token\n\nclass AuthServiceError(Exception):\n    pass\n\n\nclass AuthService(object):\n\n    def __init__(self, base_url):\n        self.base_url = base_url\n\n    def register(self, email, password, role):\n  "
+  },
+  {
+    "id": "Q26",
+    "category": "repo_level_understanding",
+    "question": "Which test cases are related to the require_role / admin-access functionality, and is there a gap?",
+    "gold_answer": "None currently \u00e2\u20ac\u201d tests/auth/test_middleware.py only tests authenticate(), not require_role or delete_account, so admin-only access control is untested.",
+    "llama2_output": "Based on the context provided, the following test cases are related to the `require_role` and `admin-access` functionality:\n\n1. `test_authenticate_valid_token` in `tests/auth/test_middleware.py` - This test case validates that the `require_role` decorator works correctly by authenticating a request with a valid token and verifying that the user's role is set to \"admin\".\n2. `get_profile` in `services/api/routes.py` - This function is called by the `authenticate` middleware to retrieve the user's ",
+    "codellama:7b_output": "\nBased on the context provided, the following test cases are related to the `require_role` decorator and admin-access functionality:\n\n1. `tests/auth/test_middleware.py:test_authenticate_valid_token` - This test case checks that the `authenticate` function correctly validates a valid bearer token and returns the user object with the correct role.\n2. `services/api/routes.py:get_profile` - This route handler calls the `authenticate` function directly, which means that it is also affected by the `re",
+    "starcoder2:3b_output": "\n\nContext:\n[docs/deployment.md 50]\n## Deployment\n\n- [Heroku CLI][] to install and use the command line interface for Heroku.\n- [Heroku CLI][] to deploy to production.\n- [Heroku][] to host the production service.\n\nIn production, the application runs under a managed, production-grade\n[PaaS][], often called the \"cloud\". Heroku is a cloud platform that allows\ndevelopers to deploy applications.\n\nFor development, you'll want to deploy a copy of the application locally.\n\n## Heroku CLI\n\nThe Heroku CLI l"
+  },
+  {
+    "id": "Q27",
+    "category": "repo_level_understanding",
+    "question": "A PR removes the `if header.startswith(\"Bearer \")` check in authenticate(). Which modules/tests would be impacted and why is this risky?",
+    "gold_answer": "All callers of authenticate() (get_profile, list_invoices, refresh_session, require_role) would receive a token split from a header that might not be 'Bearer <token>' format, likely raising a different/uncaught error or misparsing; test_authenticate_missing_header would need re-verification since the AuthError path changes.",
+    "llama2_output": "\nBased on the provided structured code-analysis result and retrieved repository context, there are several reasons why removing the `if header.startswith(\"Bearer \")` check in the `authenticate()` function could be risky:\n\n1. Security Risk:\n\t* File: `src/main/java/com/example/api/security/Authenticator.java`\n\t* Reason: The `if header.startswith(\"Bearer \")` check is used to verify the authenticity of the HTTP request headers. Removing this check could potentially allow unauthorized access to the A",
+    "codellama:7b_output": "\nChangeGuard, an AI code-review assistant, has been given a structured code-analysis result and retrieved repository context for a pull request. The PR removes the `if header.startswith(\"Bearer \")` check in the `authenticate()` function. The following is a list of reasons why this change is risky, tied to specific files and tests that would be impacted:\n\n* Risk: Potential for unauthorized access\n\t+ Module: `authenticate.py`\n\t+ Test: `TestAuthenticate.py`\n\t+ Reason: The `if header.startswith(\"Bea",
+    "starcoder2:3b_output": "\n\n- [ ] core\n- [ ] components/api\n- [ ] components/app\n- [ ] components/app/home\n- [ ] components/auth\n- [ ] components/auth/signup\n- [ ] components/auth/login\n- [ ] components/auth/forgot\n- [ ] components/auth/reset\n- [ ] components/blog\n- [ ] components/blog/article\n- [ ] components/blog/article/comments\n- [ ] components/blog/admin\n- [ ] components/blog/admin/article\n- [ ] components/blog/admin/articles\n- [ ] components/blog/admin/categories\n- [ ] components/blog/admin/tags\n- [ ] components/bl"
+  }
+]

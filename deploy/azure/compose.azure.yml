@@ -1,0 +1,32 @@
+# Added last on the Azure VM (see up.sh): no local models, the website as static files, and the monitoring ports
+# published on the machine's address. The VM's network rules are what limit who can reach any of them.
+services:
+  llm-router:
+    ports: !override ["8400:8400"]
+  insights:
+    ports: !override ["8500:8500"]
+  jaeger:
+    ports: !override ["16686:16686"]
+  prometheus:
+    ports: !override ["9095:9090"]
+  grafana:
+    ports: !override ["3005:3000"]
+
+  changeguard-ollama:          # local models are not run here (no graphics card); the router answers with DeepSeek
+    profiles: [local-llm]
+    volumes: !override ["ollama-data:/root/.ollama"]
+  changeguard-llm:
+    depends_on: !reset []
+
+  web-ui:
+    build:
+      context: ${APP_DIR:?run deploy/azure/up.sh}
+      dockerfile: deploy/azure/web.Dockerfile
+    container_name: platform-web
+    restart: unless-stopped
+    ports: ["5173:80"]
+    mem_limit: 64m
+    cpus: 0.5
+
+volumes:
+  ollama-data:

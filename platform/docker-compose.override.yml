@@ -1,0 +1,44 @@
+# Auto-loaded next to docker-compose.yml, so plain `docker compose up -d` from this folder just works.
+# 1) one shared Ollama   2) hard CPU/memory caps on every container   3) old UIs off unless --profile legacy
+# Docker Desktop has ~7.4 GB total: the caps below sum to ~6 GB so nothing can starve the machine.
+services:
+  # ---- shared Ollama (a 6 GB laptop GPU can't host two sets of models)
+  changeguard-ollama:
+    networks: [default, codeorigin]
+    mem_limit: 4g
+    cpus: 6
+  llm:
+    mem_limit: 128m
+    cpus: 1
+    environment:
+      OLLAMA_HOST: http://changeguard-ollama:11434
+
+  # ---- legacy UIs: the unified dashboard (http://localhost:8300) replaces them
+  changeguard-frontend:
+    profiles: [legacy]
+  web:
+    profiles: [legacy]
+
+  # ---- embedding-model services (sentence-transformers)
+  changeguard-embedding: { mem_limit: 640m, cpus: 2 }
+  rag: { mem_limit: 640m, cpus: 2 }
+
+  # ---- vector stores
+  changeguard-chromadb: { mem_limit: 256m, cpus: 1 }
+  chromadb: { mem_limit: 256m, cpus: 1 }
+
+  # ---- everything else is a small FastAPI process
+  changeguard-gateway: { mem_limit: 192m, cpus: 1 }
+  changeguard-orchestrator: { mem_limit: 192m, cpus: 1 }
+  changeguard-code-analysis: { mem_limit: 128m, cpus: 1 }
+  changeguard-rag: { mem_limit: 192m, cpus: 1 }
+  changeguard-llm: { mem_limit: 128m, cpus: 1 }
+  changeguard-data: { mem_limit: 128m, cpus: 1 }
+  changeguard-test-gen: { mem_limit: 128m, cpus: 1 }
+  changeguard-git: { mem_limit: 256m, cpus: 1 }
+  gateway: { mem_limit: 192m, cpus: 1 }
+  orchestrator: { mem_limit: 192m, cpus: 1 }
+  eval: { mem_limit: 128m, cpus: 1 }
+  ingest: { mem_limit: 256m, cpus: 1 }
+  bridge: { mem_limit: 192m, cpus: 1 }
+  discord-bot: { mem_limit: 128m, cpus: 0.5 }

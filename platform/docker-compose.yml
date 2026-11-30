@@ -1,0 +1,46 @@
+# Unified platform: ChangeGuard (PR risk analysis) + CodeOrigin (repo-history RAG).
+# Neither original stack is modified; each keeps its own folder, build contexts and ports.
+#   cd platform && docker compose up -d --build
+# Ports: ChangeGuard web 5174 / gateway 8100 · CodeOrigin web 5180 / gateway 8200.
+include:
+  - path: C:/Users/ASUS/Desktop/IDT_FULL/endsem/docker-compose.yml
+  - path: C:/Users/ASUS/Desktop/IDT_FULL/CodeOrigin/docker-compose.yml
+    env_file: C:/Users/ASUS/Desktop/IDT_FULL/CodeOrigin/.env.example
+
+services:
+  bridge:
+    build: ./bridge
+    container_name: platform-bridge
+    volumes: [bridge-data:/data]
+    restart: unless-stopped
+    ports: ["8300:8300"]
+    environment:
+      CHANGEGUARD_URL: http://changeguard-gateway:8000
+      CODEORIGIN_URL: http://codeorigin-gateway:8200
+      CODEORIGIN_REPO: ${CODEORIGIN_REPO:-}
+      CODEORIGIN_API_KEY: ${API_KEY:-}
+      BRIDGE_DB: /data/bridge.db
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    networks: [default, codeorigin]
+    depends_on:
+      changeguard-gateway: { condition: service_started }
+      gateway: { condition: service_healthy }
+
+
+  discord-bot:
+    # Needs DISCORD_TOKEN in .env, so it only starts with:  docker compose --profile bot up -d --build
+    profiles: [bot]
+    build: ./discord-bot
+    container_name: platform-discord-bot
+    restart: unless-stopped
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-0}
+      DISCORD_PR_CHANNEL_ID: ${DISCORD_PR_CHANNEL_ID:-0}
+      LEAD_ROLE: ${LEAD_ROLE:-ChangeGuard Lead}
+      BRIDGE_URL: http://platform-bridge:8300
+    depends_on:
+      bridge: { condition: service_healthy }
+
+volumes:
+  bridge-data:

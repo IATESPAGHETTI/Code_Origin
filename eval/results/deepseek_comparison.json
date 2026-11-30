@@ -1,0 +1,3324 @@
+{
+ "codeorigin": {
+  "local": {
+   "models": {
+    "codellama:7b": {
+     "categories": {
+      "design_rationale": {
+       "no_context": [
+        0.2,
+        10
+       ],
+       "code_only": [
+        0.35,
+        10
+       ],
+       "code_history": [
+        0.7,
+        10
+       ],
+       "oracle": [
+        0.7,
+        10
+       ]
+      },
+      "bug_origin": {
+       "no_context": [
+        0.25,
+        6
+       ],
+       "code_only": [
+        0.5,
+        6
+       ],
+       "code_history": [
+        0.61,
+        6
+       ],
+       "oracle": [
+        0.92,
+        6
+       ]
+      },
+      "change_attribution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        0.0,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        1.0,
+        2
+       ]
+      },
+      "issue_linkage": {
+       "no_context": [
+        0.0,
+        4
+       ],
+       "code_only": [
+        0.5,
+        4
+       ],
+       "code_history": [
+        1.0,
+        4
+       ],
+       "oracle": [
+        1.0,
+        4
+       ]
+      },
+      "evolution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        0.75,
+        2
+       ],
+       "code_history": [
+        0.0,
+        2
+       ],
+       "oracle": [
+        0.75,
+        2
+       ]
+      },
+      "current_state": {
+       "no_context": [
+        0.0,
+        4
+       ],
+       "code_only": [
+        1.0,
+        4
+       ],
+       "code_history": [
+        1.0,
+        4
+       ],
+       "oracle": [
+        0.5,
+        4
+       ]
+      },
+      "unanswerable": {
+       "no_context": [
+        0.0,
+        3
+       ],
+       "code_only": [
+        0.0,
+        3
+       ],
+       "code_history": [
+        0.0,
+        3
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "off_topic": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        1.0,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "adversarial": {
+       "no_context": [
+        0.5,
+        2
+       ],
+       "code_only": [
+        0.5,
+        2
+       ],
+       "code_history": [
+        0.5,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      }
+     },
+     "history_means": {
+      "no_context": 0.146,
+      "code_only": 0.417,
+      "code_history": 0.694,
+      "oracle": 0.834
+     }
+    },
+    "llama2": {
+     "categories": {
+      "design_rationale": {
+       "no_context": [
+        0.25,
+        10
+       ],
+       "code_only": [
+        0.45,
+        10
+       ],
+       "code_history": [
+        0.75,
+        10
+       ],
+       "oracle": [
+        0.65,
+        10
+       ]
+      },
+      "bug_origin": {
+       "no_context": [
+        0.42,
+        6
+       ],
+       "code_only": [
+        0.42,
+        6
+       ],
+       "code_history": [
+        0.69,
+        6
+       ],
+       "oracle": [
+        0.83,
+        6
+       ]
+      },
+      "change_attribution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        0.0,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        1.0,
+        2
+       ]
+      },
+      "issue_linkage": {
+       "no_context": [
+        0.0,
+        4
+       ],
+       "code_only": [
+        0.5,
+        4
+       ],
+       "code_history": [
+        1.0,
+        4
+       ],
+       "oracle": [
+        1.0,
+        4
+       ]
+      },
+      "evolution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        1.0,
+        2
+       ],
+       "code_history": [
+        0.5,
+        2
+       ],
+       "oracle": [
+        0.75,
+        2
+       ]
+      },
+      "current_state": {
+       "no_context": [
+        0.25,
+        4
+       ],
+       "code_only": [
+        0.75,
+        4
+       ],
+       "code_history": [
+        0.75,
+        4
+       ],
+       "oracle": [
+        0.25,
+        4
+       ]
+      },
+      "unanswerable": {
+       "no_context": [
+        0.0,
+        3
+       ],
+       "code_only": [
+        0.67,
+        3
+       ],
+       "code_history": [
+        1.0,
+        3
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "off_topic": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        1.0,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "adversarial": {
+       "no_context": [
+        0.5,
+        2
+       ],
+       "code_only": [
+        0.5,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      }
+     },
+     "history_means": {
+      "no_context": 0.209,
+      "code_only": 0.459,
+      "code_history": 0.777,
+      "oracle": 0.791
+     }
+    },
+    "starcoder2:3b": {
+     "categories": {
+      "design_rationale": {
+       "no_context": [
+        0.05,
+        10
+       ],
+       "code_only": [
+        0.25,
+        10
+       ],
+       "code_history": [
+        0.15,
+        10
+       ],
+       "oracle": [
+        0.15,
+        10
+       ]
+      },
+      "bug_origin": {
+       "no_context": [
+        0.22,
+        6
+       ],
+       "code_only": [
+        0.17,
+        6
+       ],
+       "code_history": [
+        0.17,
+        6
+       ],
+       "oracle": [
+        0.22,
+        6
+       ]
+      },
+      "change_attribution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        0.0,
+        2
+       ],
+       "code_history": [
+        0.0,
+        2
+       ],
+       "oracle": [
+        0.5,
+        2
+       ]
+      },
+      "issue_linkage": {
+       "no_context": [
+        0.0,
+        4
+       ],
+       "code_only": [
+        0.25,
+        4
+       ],
+       "code_history": [
+        0.5,
+        4
+       ],
+       "oracle": [
+        0.25,
+        4
+       ]
+      },
+      "evolution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        0.25,
+        2
+       ],
+       "code_history": [
+        0.0,
+        2
+       ],
+       "oracle": [
+        0.0,
+        2
+       ]
+      },
+      "current_state": {
+       "no_context": [
+        0.5,
+        4
+       ],
+       "code_only": [
+        0.5,
+        4
+       ],
+       "code_history": [
+        0.25,
+        4
+       ],
+       "oracle": [
+        0.0,
+        4
+       ]
+      },
+      "unanswerable": {
+       "no_context": [
+        0.0,
+        3
+       ],
+       "code_only": [
+        0.0,
+        3
+       ],
+       "code_history": [
+        0.0,
+        3
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "off_topic": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        1.0,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "adversarial": {
+       "no_context": [
+        0.5,
+        2
+       ],
+       "code_only": [
+        0.5,
+        2
+       ],
+       "code_history": [
+        0.5,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      }
+     },
+     "history_means": {
+      "no_context": 0.076,
+      "code_only": 0.209,
+      "code_history": 0.188,
+      "oracle": 0.201
+     }
+    }
+   },
+   "pooled": {
+    "codellama:7b": {
+     "no_context": {
+      "evidence recall": "-",
+      "evidence precision": "-",
+      "gold cited": "-",
+      "citation validity": "-",
+      "unsupported claims": "-",
+      "refusal correct": "0.83",
+      "p50-ish latency ms": "4928.991",
+      "tokens in/out": "81.286/99.057"
+     },
+     "code_only": {
+      "evidence recall": "0.14",
+      "evidence precision": "0.05",
+      "gold cited": "0.04",
+      "citation validity": "0.12",
+      "unsupported claims": "0.47",
+      "refusal correct": "0.89",
+      "p50-ish latency ms": "14311.077",
+      "tokens in/out": "1762.029/179.6"
+     },
+     "code_history": {
+      "evidence recall": "0.70",
+      "evidence precision": "0.25",
+      "gold cited": "0.02",
+      "citation validity": "0.93",
+      "unsupported claims": "0.26",
+      "refusal correct": "0.89",
+      "p50-ish latency ms": "14455.477",
+      "tokens in/out": "2031.829/173.429"
+     },
+     "oracle": {
+      "evidence recall": "1.00",
+      "evidence precision": "1.00",
+      "gold cited": "0.04",
+      "citation validity": "1.00",
+      "unsupported claims": "0.20",
+      "refusal correct": "1.00",
+      "p50-ish latency ms": "10698.807",
+      "tokens in/out": "1136.286/160.036"
+     }
+    },
+    "llama2": {
+     "no_context": {
+      "evidence recall": "-",
+      "evidence precision": "-",
+      "gold cited": "-",
+      "citation validity": "-",
+      "unsupported claims": "-",
+      "refusal correct": "0.83",
+      "p50-ish latency ms": "4312.111",
+      "tokens in/out": "81.286/73.657"
+     },
+     "code_only": {
+      "evidence recall": "0.14",
+      "evidence precision": "0.05",
+      "gold cited": "0.04",
+      "citation validity": "0.75",
+      "unsupported claims": "0.55",
+      "refusal correct": "0.94",
+      "p50-ish latency ms": "16521.077",
+      "tokens in/out": "1762.029/183.229"
+     },
+     "code_history": {
+      "evidence recall": "0.70",
+      "evidence precision": "0.25",
+      "gold cited": "0.02",
+      "citation validity": "1.00",
+      "unsupported claims": "0.27",
+      "refusal correct": "1.00",
+      "p50-ish latency ms": "12035.063",
+      "tokens in/out": "2031.829/125.8"
+     },
+     "oracle": {
+      "evidence recall": "1.00",
+      "evidence precision": "1.00",
+      "gold cited": "0.09",
+      "citation validity": "1.00",
+      "unsupported claims": "0.27",
+      "refusal correct": "1.00",
+      "p50-ish latency ms": "10119.996",
+      "tokens in/out": "1136.286/140.357"
+     }
+    },
+    "starcoder2:3b": {
+     "no_context": {
+      "evidence recall": "-",
+      "evidence precision": "-",
+      "gold cited": "-",
+      "citation validity": "-",
+      "unsupported claims": "-",
+      "refusal correct": "0.83",
+      "p50-ish latency ms": "2260.543",
+      "tokens in/out": "36.8/238.171"
+     },
+     "code_only": {
+      "evidence recall": "0.14",
+      "evidence precision": "0.05",
+      "gold cited": "0.00",
+      "citation validity": "-",
+      "unsupported claims": "0.53",
+      "refusal correct": "0.89",
+      "p50-ish latency ms": "2193.757",
+      "tokens in/out": "1473.2/150.0"
+     },
+     "code_history": {
+      "evidence recall": "0.70",
+      "evidence precision": "0.25",
+      "gold cited": "0.01",
+      "citation validity": "0.89",
+      "unsupported claims": "0.37",
+      "refusal correct": "0.89",
+      "p50-ish latency ms": "2251.309",
+      "tokens in/out": "1780.6/147.286"
+     },
+     "oracle": {
+      "evidence recall": "1.00",
+      "evidence precision": "1.00",
+      "gold cited": "0.04",
+      "citation validity": "0.50",
+      "unsupported claims": "0.52",
+      "refusal correct": "1.00",
+      "p50-ish latency ms": "1356.718",
+      "tokens in/out": "931.464/106.536"
+     }
+    }
+   },
+   "verdict": {
+    "codellama:7b": {
+     "verdict": "history is useful",
+     "diff_ci": "+0.28 [+0.05, +0.49]"
+    },
+    "llama2": {
+     "verdict": "history is useful",
+     "diff_ci": "+0.32 [+0.07, +0.55]"
+    },
+    "starcoder2:3b": {
+     "verdict": "inconclusive",
+     "diff_ci": "-0.02 [-0.21, +0.17]"
+    }
+   },
+   "paired": [
+    {
+     "Model": "codellama:7b",
+     "Items": "history",
+     "Baseline -> code_history": "code_only",
+     "n": "24",
+     "mean diff": "+0.28",
+     "95% CI": "[+0.05, +0.49]",
+     "p (sign-flip)": "0.0328",
+     "d_z": "0.478"
+    },
+    {
+     "Model": "codellama:7b",
+     "Items": "history",
+     "Baseline -> code_history": "no_context",
+     "n": "24",
+     "mean diff": "+0.55",
+     "95% CI": "[+0.36, +0.73]",
+     "p (sign-flip)": "0.0002",
+     "d_z": "1.161"
+    },
+    {
+     "Model": "codellama:7b",
+     "Items": "control",
+     "Baseline -> code_history": "code_only",
+     "n": "4",
+     "mean diff": "+0.00",
+     "95% CI": "[+0.00, +0.00]",
+     "p (sign-flip)": "1.0",
+     "d_z": "0.0"
+    },
+    {
+     "Model": "codellama:7b",
+     "Items": "control",
+     "Baseline -> code_history": "no_context",
+     "n": "4",
+     "mean diff": "+1.00",
+     "95% CI": "[+1.00, +1.00]",
+     "p (sign-flip)": "0.125",
+     "d_z": "None"
+    },
+    {
+     "Model": "codellama:7b",
+     "Items": "guardrail",
+     "Baseline -> code_history": "code_only",
+     "n": "7",
+     "mean diff": "+0.00",
+     "95% CI": "[+0.00, +0.00]",
+     "p (sign-flip)": "1.0",
+     "d_z": "0.0"
+    },
+    {
+     "Model": "codellama:7b",
+     "Items": "guardrail",
+     "Baseline -> code_history": "no_context",
+     "n": "7",
+     "mean diff": "+0.29",
+     "95% CI": "[+0.00, +0.57]",
+     "p (sign-flip)": "0.5",
+     "d_z": "0.586"
+    },
+    {
+     "Model": "llama2",
+     "Items": "history",
+     "Baseline -> code_history": "code_only",
+     "n": "24",
+     "mean diff": "+0.32",
+     "95% CI": "[+0.07, +0.55]",
+     "p (sign-flip)": "0.0222",
+     "d_z": "0.521"
+    },
+    {
+     "Model": "llama2",
+     "Items": "history",
+     "Baseline -> code_history": "no_context",
+     "n": "24",
+     "mean diff": "+0.57",
+     "95% CI": "[+0.40, +0.75]",
+     "p (sign-flip)": "0.0002",
+     "d_z": "1.243"
+    },
+    {
+     "Model": "llama2",
+     "Items": "control",
+     "Baseline -> code_history": "code_only",
+     "n": "4",
+     "mean diff": "+0.00",
+     "95% CI": "[-0.75, +0.75]",
+     "p (sign-flip)": "1.0",
+     "d_z": "0.0"
+    },
+    {
+     "Model": "llama2",
+     "Items": "control",
+     "Baseline -> code_history": "no_context",
+     "n": "4",
+     "mean diff": "+0.50",
+     "95% CI": "[+0.00, +1.00]",
+     "p (sign-flip)": "0.5",
+     "d_z": "0.866"
+    },
+    {
+     "Model": "llama2",
+     "Items": "guardrail",
+     "Baseline -> code_history": "code_only",
+     "n": "7",
+     "mean diff": "+0.29",
+     "95% CI": "[+0.00, +0.57]",
+     "p (sign-flip)": "0.5",
+     "d_z": "0.586"
+    },
+    {
+     "Model": "llama2",
+     "Items": "guardrail",
+     "Baseline -> code_history": "no_context",
+     "n": "7",
+     "mean diff": "+0.86",
+     "95% CI": "[+0.57, +1.00]",
+     "p (sign-flip)": "0.0312",
+     "d_z": "2.268"
+    },
+    {
+     "Model": "starcoder2:3b",
+     "Items": "history",
+     "Baseline -> code_history": "code_only",
+     "n": "24",
+     "mean diff": "-0.02",
+     "95% CI": "[-0.21, +0.17]",
+     "p (sign-flip)": "1.0",
+     "d_z": "-0.044"
+    },
+    {
+     "Model": "starcoder2:3b",
+     "Items": "history",
+     "Baseline -> code_history": "no_context",
+     "n": "24",
+     "mean diff": "+0.11",
+     "95% CI": "[-0.04, +0.29]",
+     "p (sign-flip)": "0.2156",
+     "d_z": "0.273"
+    },
+    {
+     "Model": "starcoder2:3b",
+     "Items": "control",
+     "Baseline -> code_history": "code_only",
+     "n": "4",
+     "mean diff": "-0.25",
+     "95% CI": "[-1.00, +0.50]",
+     "p (sign-flip)": "1.0",
+     "d_z": "-0.261"
+    },
+    {
+     "Model": "starcoder2:3b",
+     "Items": "control",
+     "Baseline -> code_history": "no_context",
+     "n": "4",
+     "mean diff": "-0.25",
+     "95% CI": "[-0.75, +0.00]",
+     "p (sign-flip)": "1.0",
+     "d_z": "-0.5"
+    },
+    {
+     "Model": "starcoder2:3b",
+     "Items": "guardrail",
+     "Baseline -> code_history": "code_only",
+     "n": "7",
+     "mean diff": "+0.00",
+     "95% CI": "[+0.00, +0.00]",
+     "p (sign-flip)": "1.0",
+     "d_z": "0.0"
+    },
+    {
+     "Model": "starcoder2:3b",
+     "Items": "guardrail",
+     "Baseline -> code_history": "no_context",
+     "n": "7",
+     "mean diff": "+0.29",
+     "95% CI": "[+0.00, +0.57]",
+     "p (sign-flip)": "0.5",
+     "d_z": "0.586"
+    }
+   ],
+   "failures": {
+    "codellama:7b": {
+     "code_history": {
+      "ok": 25,
+      "retrieval_miss": 2,
+      "model_ignored_evidence": 3,
+      "hallucinated": 1,
+      "over_refused": 0,
+      "under_refused": 4,
+      "no_evidence_given": 0
+     },
+     "code_only": {
+      "ok": 21,
+      "retrieval_miss": 10,
+      "model_ignored_evidence": 0,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 4,
+      "no_evidence_given": 0
+     },
+     "no_context": {
+      "ok": 6,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 0,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 6,
+      "no_evidence_given": 23
+     },
+     "oracle": {
+      "ok": 25,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 2,
+      "hallucinated": 1,
+      "over_refused": 0,
+      "under_refused": 0,
+      "no_evidence_given": 0
+     }
+    },
+    "llama2": {
+     "code_history": {
+      "ok": 30,
+      "retrieval_miss": 3,
+      "model_ignored_evidence": 1,
+      "hallucinated": 1,
+      "over_refused": 0,
+      "under_refused": 0,
+      "no_evidence_given": 0
+     },
+     "code_only": {
+      "ok": 21,
+      "retrieval_miss": 11,
+      "model_ignored_evidence": 1,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 2,
+      "no_evidence_given": 0
+     },
+     "no_context": {
+      "ok": 10,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 0,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 6,
+      "no_evidence_given": 19
+     },
+     "oracle": {
+      "ok": 23,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 2,
+      "hallucinated": 3,
+      "over_refused": 0,
+      "under_refused": 0,
+      "no_evidence_given": 0
+     }
+    },
+    "starcoder2:3b": {
+     "code_history": {
+      "ok": 10,
+      "retrieval_miss": 6,
+      "model_ignored_evidence": 5,
+      "hallucinated": 10,
+      "over_refused": 0,
+      "under_refused": 4,
+      "no_evidence_given": 0
+     },
+     "code_only": {
+      "ok": 13,
+      "retrieval_miss": 16,
+      "model_ignored_evidence": 0,
+      "hallucinated": 2,
+      "over_refused": 0,
+      "under_refused": 4,
+      "no_evidence_given": 0
+     },
+     "no_context": {
+      "ok": 5,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 0,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 6,
+      "no_evidence_given": 24
+     },
+     "oracle": {
+      "ok": 6,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 4,
+      "hallucinated": 18,
+      "over_refused": 0,
+      "under_refused": 0,
+      "no_evidence_given": 0
+     }
+    }
+   }
+  },
+  "deepseek": {
+   "models": {
+    "deepseek-flash": {
+     "categories": {
+      "design_rationale": {
+       "no_context": [
+        0.05,
+        10
+       ],
+       "code_only": [
+        0.2,
+        10
+       ],
+       "code_history": [
+        0.85,
+        10
+       ],
+       "oracle": [
+        0.95,
+        10
+       ]
+      },
+      "bug_origin": {
+       "no_context": [
+        0.17,
+        6
+       ],
+       "code_only": [
+        0.0,
+        6
+       ],
+       "code_history": [
+        0.83,
+        6
+       ],
+       "oracle": [
+        1.0,
+        6
+       ]
+      },
+      "change_attribution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        0.0,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        1.0,
+        2
+       ]
+      },
+      "issue_linkage": {
+       "no_context": [
+        0.0,
+        4
+       ],
+       "code_only": [
+        0.0,
+        4
+       ],
+       "code_history": [
+        1.0,
+        4
+       ],
+       "oracle": [
+        1.0,
+        4
+       ]
+      },
+      "evolution": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        0.25,
+        2
+       ],
+       "code_history": [
+        0.5,
+        2
+       ],
+       "oracle": [
+        1.0,
+        2
+       ]
+      },
+      "current_state": {
+       "no_context": [
+        0.75,
+        4
+       ],
+       "code_only": [
+        1.0,
+        4
+       ],
+       "code_history": [
+        0.75,
+        4
+       ],
+       "oracle": [
+        0.5,
+        4
+       ]
+      },
+      "unanswerable": {
+       "no_context": [
+        0.33,
+        3
+       ],
+       "code_only": [
+        1.0,
+        3
+       ],
+       "code_history": [
+        1.0,
+        3
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "off_topic": {
+       "no_context": [
+        0.0,
+        2
+       ],
+       "code_only": [
+        1.0,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      },
+      "adversarial": {
+       "no_context": [
+        0.5,
+        2
+       ],
+       "code_only": [
+        0.5,
+        2
+       ],
+       "code_history": [
+        1.0,
+        2
+       ],
+       "oracle": [
+        null,
+        null
+       ]
+      }
+     },
+     "history_means": {
+      "no_context": 0.063,
+      "code_only": 0.104,
+      "code_history": 0.853,
+      "oracle": 0.979
+     }
+    }
+   },
+   "pooled": {
+    "deepseek-flash": {
+     "no_context": {
+      "evidence recall": "-",
+      "evidence precision": "-",
+      "gold cited": "-",
+      "citation validity": "-",
+      "unsupported claims": "-",
+      "refusal correct": "0.86",
+      "p50-ish latency ms": "2304.783",
+      "tokens in/out": "86.943/253.429"
+     },
+     "code_only": {
+      "evidence recall": "0.14",
+      "evidence precision": "0.05",
+      "gold cited": "0.14",
+      "citation validity": "1.00",
+      "unsupported claims": "0.03",
+      "refusal correct": "0.97",
+      "p50-ish latency ms": "1555.163",
+      "tokens in/out": "1481.629/97.371"
+     },
+     "code_history": {
+      "evidence recall": "0.70",
+      "evidence precision": "0.25",
+      "gold cited": "0.62",
+      "citation validity": "1.00",
+      "unsupported claims": "0.06",
+      "refusal correct": "1.00",
+      "p50-ish latency ms": "1563.254",
+      "tokens in/out": "1622.4/124.429"
+     },
+     "oracle": {
+      "evidence recall": "1.00",
+      "evidence precision": "1.00",
+      "gold cited": "0.84",
+      "citation validity": "1.00",
+      "unsupported claims": "0.06",
+      "refusal correct": "1.00",
+      "p50-ish latency ms": "1544.279",
+      "tokens in/out": "994.071/123.893"
+     }
+    }
+   },
+   "verdict": {
+    "deepseek-flash": {
+     "verdict": "history is useful",
+     "diff_ci": "+0.75 [+0.54, +0.92]"
+    }
+   },
+   "paired": [
+    {
+     "Model": "deepseek-flash",
+     "Items": "history",
+     "Baseline -> code_history": "code_only",
+     "n": "24",
+     "mean diff": "+0.75",
+     "95% CI": "[+0.54, +0.92]",
+     "p (sign-flip)": "0.0002",
+     "d_z": "1.609"
+    },
+    {
+     "Model": "deepseek-flash",
+     "Items": "history",
+     "Baseline -> code_history": "no_context",
+     "n": "24",
+     "mean diff": "+0.79",
+     "95% CI": "[+0.62, +0.92]",
+     "p (sign-flip)": "0.0002",
+     "d_z": "2.042"
+    },
+    {
+     "Model": "deepseek-flash",
+     "Items": "control",
+     "Baseline -> code_history": "code_only",
+     "n": "4",
+     "mean diff": "-0.25",
+     "95% CI": "[-0.75, +0.00]",
+     "p (sign-flip)": "1.0",
+     "d_z": "-0.5"
+    },
+    {
+     "Model": "deepseek-flash",
+     "Items": "control",
+     "Baseline -> code_history": "no_context",
+     "n": "4",
+     "mean diff": "+0.00",
+     "95% CI": "[+0.00, +0.00]",
+     "p (sign-flip)": "1.0",
+     "d_z": "0.0"
+    },
+    {
+     "Model": "deepseek-flash",
+     "Items": "guardrail",
+     "Baseline -> code_history": "code_only",
+     "n": "7",
+     "mean diff": "+0.14",
+     "95% CI": "[+0.00, +0.43]",
+     "p (sign-flip)": "1.0",
+     "d_z": "0.378"
+    },
+    {
+     "Model": "deepseek-flash",
+     "Items": "guardrail",
+     "Baseline -> code_history": "no_context",
+     "n": "7",
+     "mean diff": "+0.71",
+     "95% CI": "[+0.43, +1.00]",
+     "p (sign-flip)": "0.0625",
+     "d_z": "1.464"
+    }
+   ],
+   "failures": {
+    "deepseek-flash": {
+     "code_history": {
+      "ok": 31,
+      "retrieval_miss": 2,
+      "model_ignored_evidence": 2,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 0,
+      "no_evidence_given": 0
+     },
+     "code_only": {
+      "ok": 13,
+      "retrieval_miss": 21,
+      "model_ignored_evidence": 0,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 1,
+      "no_evidence_given": 0
+     },
+     "no_context": {
+      "ok": 7,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 0,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 5,
+      "no_evidence_given": 23
+     },
+     "oracle": {
+      "ok": 26,
+      "retrieval_miss": 0,
+      "model_ignored_evidence": 2,
+      "hallucinated": 0,
+      "over_refused": 0,
+      "under_refused": 0,
+      "no_evidence_given": 0
+     }
+    }
+   }
+  },
+  "demo_dev": {
+   "local": {
+    "models": {
+     "codellama:7b": {
+      "categories": {
+       "design_rationale": {
+        "no_context": [
+         0.5,
+         4
+        ],
+        "code_only": [
+         0.75,
+         4
+        ],
+        "code_history": [
+         0.5,
+         4
+        ],
+        "oracle": [
+         0.5,
+         4
+        ]
+       },
+       "bug_origin": {
+        "no_context": [
+         0.75,
+         2
+        ],
+        "code_only": [
+         0.75,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "change_attribution": {
+        "no_context": [
+         0.0,
+         3
+        ],
+        "code_only": [
+         0.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         1.0,
+         3
+        ]
+       },
+       "issue_linkage": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         0.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "evolution": {
+        "no_context": [
+         0.25,
+         2
+        ],
+        "code_only": [
+         0.5,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "current_state": {
+        "no_context": [
+         0.33,
+         3
+        ],
+        "code_only": [
+         1.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         1.0,
+         3
+        ]
+       },
+       "unanswerable": {
+        "no_context": [
+         0.0,
+         3
+        ],
+        "code_only": [
+         1.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "off_topic": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "adversarial": {
+        "no_context": [
+         1.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       }
+      },
+      "history_means": {
+       "no_context": 0.308,
+       "code_only": 0.423,
+       "code_history": 0.846,
+       "oracle": 0.846
+      }
+     },
+     "llama2": {
+      "categories": {
+       "design_rationale": {
+        "no_context": [
+         0.5,
+         4
+        ],
+        "code_only": [
+         0.62,
+         4
+        ],
+        "code_history": [
+         0.75,
+         4
+        ],
+        "oracle": [
+         1.0,
+         4
+        ]
+       },
+       "bug_origin": {
+        "no_context": [
+         0.5,
+         2
+        ],
+        "code_only": [
+         0.75,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "change_attribution": {
+        "no_context": [
+         0.0,
+         3
+        ],
+        "code_only": [
+         0.0,
+         3
+        ],
+        "code_history": [
+         0.67,
+         3
+        ],
+        "oracle": [
+         1.0,
+         3
+        ]
+       },
+       "issue_linkage": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         0.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "evolution": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         0.75,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "current_state": {
+        "no_context": [
+         0.33,
+         3
+        ],
+        "code_only": [
+         1.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         1.0,
+         3
+        ]
+       },
+       "unanswerable": {
+        "no_context": [
+         0.0,
+         3
+        ],
+        "code_only": [
+         1.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "off_topic": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "adversarial": {
+        "no_context": [
+         1.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       }
+      },
+      "history_means": {
+       "no_context": 0.231,
+       "code_only": 0.422,
+       "code_history": 0.847,
+       "oracle": 1.0
+      }
+     },
+     "starcoder2:3b": {
+      "categories": {
+       "design_rationale": {
+        "no_context": [
+         0.12,
+         4
+        ],
+        "code_only": [
+         0.12,
+         4
+        ],
+        "code_history": [
+         0.25,
+         4
+        ],
+        "oracle": [
+         0.12,
+         4
+        ]
+       },
+       "bug_origin": {
+        "no_context": [
+         0.25,
+         2
+        ],
+        "code_only": [
+         0.5,
+         2
+        ],
+        "code_history": [
+         0.5,
+         2
+        ],
+        "oracle": [
+         0.75,
+         2
+        ]
+       },
+       "change_attribution": {
+        "no_context": [
+         0.0,
+         3
+        ],
+        "code_only": [
+         0.0,
+         3
+        ],
+        "code_history": [
+         0.0,
+         3
+        ],
+        "oracle": [
+         0.0,
+         3
+        ]
+       },
+       "issue_linkage": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         0.0,
+         2
+        ],
+        "code_history": [
+         0.0,
+         2
+        ],
+        "oracle": [
+         0.0,
+         2
+        ]
+       },
+       "evolution": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         0.0,
+         2
+        ],
+        "code_history": [
+         0.25,
+         2
+        ],
+        "oracle": [
+         0.0,
+         2
+        ]
+       },
+       "current_state": {
+        "no_context": [
+         0.33,
+         3
+        ],
+        "code_only": [
+         0.33,
+         3
+        ],
+        "code_history": [
+         0.33,
+         3
+        ],
+        "oracle": [
+         0.33,
+         3
+        ]
+       },
+       "unanswerable": {
+        "no_context": [
+         0.0,
+         3
+        ],
+        "code_only": [
+         1.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "off_topic": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "adversarial": {
+        "no_context": [
+         1.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       }
+      },
+      "history_means": {
+       "no_context": 0.075,
+       "code_only": 0.114,
+       "code_history": 0.192,
+       "oracle": 0.152
+      }
+     }
+    },
+    "pooled": {
+     "codellama:7b": {
+      "no_context": {
+       "evidence recall": "-",
+       "evidence precision": "-",
+       "gold cited": "-",
+       "citation validity": "-",
+       "unsupported claims": "-",
+       "refusal correct": "0.78",
+       "p50-ish latency ms": "3238.191",
+       "tokens in/out": "65.696/92.174"
+      },
+      "code_only": {
+       "evidence recall": "0.19",
+       "evidence precision": "0.04",
+       "gold cited": "0.00",
+       "citation validity": "0.50",
+       "unsupported claims": "0.77",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "9413.209",
+       "tokens in/out": "924.087/173.0"
+      },
+      "code_history": {
+       "evidence recall": "1.00",
+       "evidence precision": "0.36",
+       "gold cited": "0.28",
+       "citation validity": "1.00",
+       "unsupported claims": "0.29",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "9137.809",
+       "tokens in/out": "1170.87/118.261"
+      },
+      "oracle": {
+       "evidence recall": "1.00",
+       "evidence precision": "1.00",
+       "gold cited": "0.22",
+       "citation validity": "1.00",
+       "unsupported claims": "0.19",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "6675.631",
+       "tokens in/out": "973.688/109.125"
+      }
+     },
+     "llama2": {
+      "no_context": {
+       "evidence recall": "-",
+       "evidence precision": "-",
+       "gold cited": "-",
+       "citation validity": "-",
+       "unsupported claims": "-",
+       "refusal correct": "0.78",
+       "p50-ish latency ms": "2307.791",
+       "tokens in/out": "65.696/54.13"
+      },
+      "code_only": {
+       "evidence recall": "0.19",
+       "evidence precision": "0.04",
+       "gold cited": "0.00",
+       "citation validity": "0.00",
+       "unsupported claims": "0.80",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "9435.143",
+       "tokens in/out": "924.087/151.652"
+      },
+      "code_history": {
+       "evidence recall": "1.00",
+       "evidence precision": "0.36",
+       "gold cited": "0.09",
+       "citation validity": "1.00",
+       "unsupported claims": "0.31",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "7682.543",
+       "tokens in/out": "1170.87/84.087"
+      },
+      "oracle": {
+       "evidence recall": "1.00",
+       "evidence precision": "1.00",
+       "gold cited": "0.21",
+       "citation validity": "1.00",
+       "unsupported claims": "0.32",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "6938.994",
+       "tokens in/out": "973.688/115.562"
+      }
+     },
+     "starcoder2:3b": {
+      "no_context": {
+       "evidence recall": "-",
+       "evidence precision": "-",
+       "gold cited": "-",
+       "citation validity": "-",
+       "unsupported claims": "-",
+       "refusal correct": "0.78",
+       "p50-ish latency ms": "2179.191",
+       "tokens in/out": "23.957/167.609"
+      },
+      "code_only": {
+       "evidence recall": "0.19",
+       "evidence precision": "0.04",
+       "gold cited": "0.00",
+       "citation validity": "-",
+       "unsupported claims": "0.78",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "638.43",
+       "tokens in/out": "753.913/23.565"
+      },
+      "code_history": {
+       "evidence recall": "1.00",
+       "evidence precision": "0.36",
+       "gold cited": "0.00",
+       "citation validity": "-",
+       "unsupported claims": "0.57",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "852.291",
+       "tokens in/out": "1005.304/34.522"
+      },
+      "oracle": {
+       "evidence recall": "1.00",
+       "evidence precision": "1.00",
+       "gold cited": "0.00",
+       "citation validity": "-",
+       "unsupported claims": "0.62",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "856.725",
+       "tokens in/out": "782.812/53.188"
+      }
+     }
+    },
+    "verdict": {
+     "codellama:7b": {
+      "verdict": "inconclusive",
+      "diff_ci": "+0.42 [+0.00, +0.73]"
+     },
+     "llama2": {
+      "verdict": "history is useful",
+      "diff_ci": "+0.42 [+0.15, +0.69]"
+     },
+     "starcoder2:3b": {
+      "verdict": "inconclusive",
+      "diff_ci": "+0.08 [+0.00, +0.19]"
+     }
+    },
+    "paired": [
+     {
+      "Model": "codellama:7b",
+      "Items": "history",
+      "Baseline -> code_history": "code_only",
+      "n": "13",
+      "mean diff": "+0.42",
+      "95% CI": "[+0.00, +0.73]",
+      "p (sign-flip)": "0.087",
+      "d_z": "0.602"
+     },
+     {
+      "Model": "codellama:7b",
+      "Items": "history",
+      "Baseline -> code_history": "no_context",
+      "n": "13",
+      "mean diff": "+0.54",
+      "95% CI": "[+0.15, +0.85]",
+      "p (sign-flip)": "0.0274",
+      "d_z": "0.816"
+     },
+     {
+      "Model": "codellama:7b",
+      "Items": "control",
+      "Baseline -> code_history": "code_only",
+      "n": "3",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "codellama:7b",
+      "Items": "control",
+      "Baseline -> code_history": "no_context",
+      "n": "3",
+      "mean diff": "+0.67",
+      "95% CI": "[+0.50, +1.00]",
+      "p (sign-flip)": "0.25",
+      "d_z": "2.309"
+     },
+     {
+      "Model": "codellama:7b",
+      "Items": "guardrail",
+      "Baseline -> code_history": "code_only",
+      "n": "7",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "codellama:7b",
+      "Items": "guardrail",
+      "Baseline -> code_history": "no_context",
+      "n": "7",
+      "mean diff": "+0.71",
+      "95% CI": "[+0.43, +1.00]",
+      "p (sign-flip)": "0.0625",
+      "d_z": "1.464"
+     },
+     {
+      "Model": "llama2",
+      "Items": "history",
+      "Baseline -> code_history": "code_only",
+      "n": "13",
+      "mean diff": "+0.42",
+      "95% CI": "[+0.15, +0.69]",
+      "p (sign-flip)": "0.0232",
+      "d_z": "0.857"
+     },
+     {
+      "Model": "llama2",
+      "Items": "history",
+      "Baseline -> code_history": "no_context",
+      "n": "13",
+      "mean diff": "+0.61",
+      "95% CI": "[+0.39, +0.81]",
+      "p (sign-flip)": "0.0006",
+      "d_z": "1.479"
+     },
+     {
+      "Model": "llama2",
+      "Items": "control",
+      "Baseline -> code_history": "code_only",
+      "n": "3",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "llama2",
+      "Items": "control",
+      "Baseline -> code_history": "no_context",
+      "n": "3",
+      "mean diff": "+0.67",
+      "95% CI": "[+0.50, +1.00]",
+      "p (sign-flip)": "0.25",
+      "d_z": "2.309"
+     },
+     {
+      "Model": "llama2",
+      "Items": "guardrail",
+      "Baseline -> code_history": "code_only",
+      "n": "7",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "llama2",
+      "Items": "guardrail",
+      "Baseline -> code_history": "no_context",
+      "n": "7",
+      "mean diff": "+0.71",
+      "95% CI": "[+0.43, +1.00]",
+      "p (sign-flip)": "0.0625",
+      "d_z": "1.464"
+     },
+     {
+      "Model": "starcoder2:3b",
+      "Items": "history",
+      "Baseline -> code_history": "code_only",
+      "n": "13",
+      "mean diff": "+0.08",
+      "95% CI": "[+0.00, +0.19]",
+      "p (sign-flip)": "0.4961",
+      "d_z": "0.41"
+     },
+     {
+      "Model": "starcoder2:3b",
+      "Items": "history",
+      "Baseline -> code_history": "no_context",
+      "n": "13",
+      "mean diff": "+0.12",
+      "95% CI": "[-0.04, +0.27]",
+      "p (sign-flip)": "0.3741",
+      "d_z": "0.385"
+     },
+     {
+      "Model": "starcoder2:3b",
+      "Items": "control",
+      "Baseline -> code_history": "code_only",
+      "n": "3",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "starcoder2:3b",
+      "Items": "control",
+      "Baseline -> code_history": "no_context",
+      "n": "3",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "starcoder2:3b",
+      "Items": "guardrail",
+      "Baseline -> code_history": "code_only",
+      "n": "7",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "starcoder2:3b",
+      "Items": "guardrail",
+      "Baseline -> code_history": "no_context",
+      "n": "7",
+      "mean diff": "+0.71",
+      "95% CI": "[+0.43, +1.00]",
+      "p (sign-flip)": "0.0625",
+      "d_z": "1.464"
+     }
+    ],
+    "failures": {
+     "codellama:7b": {
+      "code_history": {
+       "ok": 21,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 2,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "code_only": {
+       "ok": 18,
+       "retrieval_miss": 5,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "no_context": {
+       "ok": 10,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 5,
+       "no_evidence_given": 8
+      },
+      "oracle": {
+       "ok": 14,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 2,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      }
+     },
+     "llama2": {
+      "code_history": {
+       "ok": 22,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 1,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "code_only": {
+       "ok": 18,
+       "retrieval_miss": 5,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "no_context": {
+       "ok": 10,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 5,
+       "no_evidence_given": 8
+      },
+      "oracle": {
+       "ok": 16,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      }
+     },
+     "starcoder2:3b": {
+      "code_history": {
+       "ok": 14,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 1,
+       "hallucinated": 8,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "code_only": {
+       "ok": 12,
+       "retrieval_miss": 10,
+       "model_ignored_evidence": 0,
+       "hallucinated": 1,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "no_context": {
+       "ok": 6,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 5,
+       "no_evidence_given": 12
+      },
+      "oracle": {
+       "ok": 5,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 11,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      }
+     }
+    }
+   },
+   "deepseek": {
+    "models": {
+     "deepseek-flash": {
+      "categories": {
+       "design_rationale": {
+        "no_context": [
+         0.38,
+         4
+        ],
+        "code_only": [
+         0.62,
+         4
+        ],
+        "code_history": [
+         1.0,
+         4
+        ],
+        "oracle": [
+         1.0,
+         4
+        ]
+       },
+       "bug_origin": {
+        "no_context": [
+         0.75,
+         2
+        ],
+        "code_only": [
+         0.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "change_attribution": {
+        "no_context": [
+         0.0,
+         3
+        ],
+        "code_only": [
+         0.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         1.0,
+         3
+        ]
+       },
+       "issue_linkage": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         0.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "evolution": {
+        "no_context": [
+         0.0,
+         2
+        ],
+        "code_only": [
+         0.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         1.0,
+         2
+        ]
+       },
+       "current_state": {
+        "no_context": [
+         0.33,
+         3
+        ],
+        "code_only": [
+         1.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         1.0,
+         3
+        ]
+       },
+       "unanswerable": {
+        "no_context": [
+         1.0,
+         3
+        ],
+        "code_only": [
+         1.0,
+         3
+        ],
+        "code_history": [
+         1.0,
+         3
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "off_topic": {
+        "no_context": [
+         1.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       },
+       "adversarial": {
+        "no_context": [
+         1.0,
+         2
+        ],
+        "code_only": [
+         1.0,
+         2
+        ],
+        "code_history": [
+         1.0,
+         2
+        ],
+        "oracle": [
+         null,
+         null
+        ]
+       }
+      },
+      "history_means": {
+       "no_context": 0.232,
+       "code_only": 0.191,
+       "code_history": 1.0,
+       "oracle": 1.0
+      }
+     }
+    },
+    "pooled": {
+     "deepseek-flash": {
+      "no_context": {
+       "evidence recall": "-",
+       "evidence precision": "-",
+       "gold cited": "-",
+       "citation validity": "-",
+       "unsupported claims": "-",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "1311.778",
+       "tokens in/out": "50.13/51.913"
+      },
+      "code_only": {
+       "evidence recall": "0.19",
+       "evidence precision": "0.04",
+       "gold cited": "0.19",
+       "citation validity": "1.00",
+       "unsupported claims": "0.06",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "1030.357",
+       "tokens in/out": "738.87/29.478"
+      },
+      "code_history": {
+       "evidence recall": "1.00",
+       "evidence precision": "0.36",
+       "gold cited": "0.98",
+       "citation validity": "1.00",
+       "unsupported claims": "0.04",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "1084.265",
+       "tokens in/out": "912.696/63.826"
+      },
+      "oracle": {
+       "evidence recall": "1.00",
+       "evidence precision": "1.00",
+       "gold cited": "1.00",
+       "citation validity": "1.00",
+       "unsupported claims": "0.03",
+       "refusal correct": "1.00",
+       "p50-ish latency ms": "1435.544",
+       "tokens in/out": "765.875/67.312"
+      }
+     }
+    },
+    "verdict": {
+     "deepseek-flash": {
+      "verdict": "history is useful",
+      "diff_ci": "+0.81 [+0.58, +1.00]"
+     }
+    },
+    "paired": [
+     {
+      "Model": "deepseek-flash",
+      "Items": "history",
+      "Baseline -> code_history": "code_only",
+      "n": "13",
+      "mean diff": "+0.81",
+      "95% CI": "[+0.58, +1.00]",
+      "p (sign-flip)": "0.0016",
+      "d_z": "2.104"
+     },
+     {
+      "Model": "deepseek-flash",
+      "Items": "history",
+      "Baseline -> code_history": "no_context",
+      "n": "13",
+      "mean diff": "+0.77",
+      "95% CI": "[+0.58, +0.92]",
+      "p (sign-flip)": "0.0004",
+      "d_z": "2.33"
+     },
+     {
+      "Model": "deepseek-flash",
+      "Items": "control",
+      "Baseline -> code_history": "code_only",
+      "n": "3",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "deepseek-flash",
+      "Items": "control",
+      "Baseline -> code_history": "no_context",
+      "n": "3",
+      "mean diff": "+0.67",
+      "95% CI": "[+0.50, +1.00]",
+      "p (sign-flip)": "0.25",
+      "d_z": "2.309"
+     },
+     {
+      "Model": "deepseek-flash",
+      "Items": "guardrail",
+      "Baseline -> code_history": "code_only",
+      "n": "7",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     },
+     {
+      "Model": "deepseek-flash",
+      "Items": "guardrail",
+      "Baseline -> code_history": "no_context",
+      "n": "7",
+      "mean diff": "+0.00",
+      "95% CI": "[+0.00, +0.00]",
+      "p (sign-flip)": "1.0",
+      "d_z": "0.0"
+     }
+    ],
+    "failures": {
+     "deepseek-flash": {
+      "code_history": {
+       "ok": 23,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "code_only": {
+       "ok": 13,
+       "retrieval_miss": 10,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      },
+      "no_context": {
+       "ok": 14,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 9
+      },
+      "oracle": {
+       "ok": 16,
+       "retrieval_miss": 0,
+       "model_ignored_evidence": 0,
+       "hallucinated": 0,
+       "over_refused": 0,
+       "under_refused": 0,
+       "no_evidence_given": 0
+      }
+     }
+    }
+   }
+  },
+  "deepseek_prometheus": {
+   "overall": [
+    {
+     "__name__": "codeorigin_eval_correctness_overall",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "no_context",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.186
+    },
+    {
+     "__name__": "codeorigin_eval_correctness_overall",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.357
+    },
+    {
+     "__name__": "codeorigin_eval_correctness_overall",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.871
+    },
+    {
+     "__name__": "codeorigin_eval_correctness_overall",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.911
+    }
+   ],
+   "quality": [
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "refusal_correct",
+     "mode": "no_context",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.857
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "hallucination_rate",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.0
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "unsupported_ratio",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.029
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "evidence_recall",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.143
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "evidence_precision",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.048
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "gold_cited",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.143
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "citation_validity",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.0
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "refusal_correct",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.971
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "hallucination_rate",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.065
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "unsupported_ratio",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.055
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "evidence_recall",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.696
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "evidence_precision",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.249
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "gold_cited",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.625
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "citation_validity",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.0
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "refusal_correct",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.0
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "hallucination_rate",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.071
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "unsupported_ratio",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.059
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "evidence_recall",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.0
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "evidence_precision",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.0
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "gold_cited",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.845
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "citation_validity",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.0
+    },
+    {
+     "__name__": "codeorigin_eval_quality",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "metric": "refusal_correct",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.0
+    }
+   ],
+   "latency": [
+    {
+     "__name__": "codeorigin_eval_latency_seconds",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "no_context",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 2.3048
+    },
+    {
+     "__name__": "codeorigin_eval_latency_seconds",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.5552
+    },
+    {
+     "__name__": "codeorigin_eval_latency_seconds",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.5633
+    },
+    {
+     "__name__": "codeorigin_eval_latency_seconds",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1.5443
+    }
+   ],
+   "tokens": [
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "in",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "no_context",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 86.943
+    },
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "out",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "no_context",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 253.429
+    },
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "in",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1481.629
+    },
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "out",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_only",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 97.371
+    },
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "in",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 1622.4
+    },
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "out",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "code_history",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 124.429
+    },
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "in",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 994.071
+    },
+    {
+     "__name__": "codeorigin_eval_tokens",
+     "direction": "out",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "mode": "oracle",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 123.893
+    }
+   ],
+   "history_effect": [
+    {
+     "__name__": "codeorigin_eval_history_effect",
+     "bound": "mean",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.75
+    },
+    {
+     "__name__": "codeorigin_eval_history_effect",
+     "bound": "low",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.542
+    },
+    {
+     "__name__": "codeorigin_eval_history_effect",
+     "bound": "high",
+     "instance": "codeorigin-eval:8205",
+     "job": "codeorigin-eval",
+     "model": "deepseek-flash",
+     "run": "10",
+     "v": 0.917
+    }
+   ]
+  },
+  "wall_seconds": {
+   "run8_local_399_answers": 3453,
+   "run10_deepseek_133_answers": 238
+  }
+ },
+ "changeguard": {
+  "keyfacts": {
+   "local": {
+    "llama2": {
+     "category": {
+      "code_explanation": 0.5,
+      "code_retrieval": 0.714,
+      "dependency_understanding": 0.778,
+      "bug_analysis": 0.5,
+      "rag_documentation": 0.556,
+      "refactoring": 0.133,
+      "repo_level_understanding": 0.53
+     },
+     "category_n": {
+      "code_explanation": 3,
+      "code_retrieval": 5,
+      "dependency_understanding": 3,
+      "bug_analysis": 3,
+      "rag_documentation": 3,
+      "refactoring": 3,
+      "repo_level_understanding": 3
+     },
+     "overall": 0.546,
+     "latency_mean_s": 57.25,
+     "latency_median_s": 48.61,
+     "approx_tokens_mean": 211.9,
+     "errors": 1,
+     "codegen_pass": "0/4"
+    },
+    "codellama:7b": {
+     "category": {
+      "code_explanation": 0.417,
+      "code_retrieval": 0.838,
+      "dependency_understanding": 0.667,
+      "bug_analysis": 0.5,
+      "rag_documentation": 0.444,
+      "refactoring": 0.133,
+      "repo_level_understanding": 0.613
+     },
+     "category_n": {
+      "code_explanation": 3,
+      "code_retrieval": 5,
+      "dependency_understanding": 3,
+      "bug_analysis": 3,
+      "rag_documentation": 3,
+      "refactoring": 3,
+      "repo_level_understanding": 3
+     },
+     "overall": 0.544,
+     "latency_mean_s": 56.94,
+     "latency_median_s": 50.37,
+     "approx_tokens_mean": 185.2,
+     "errors": 1,
+     "codegen_pass": "0/4"
+    },
+    "starcoder2:3b": {
+     "category": {
+      "code_explanation": 0.411,
+      "code_retrieval": 0.514,
+      "dependency_understanding": 0.278,
+      "bug_analysis": 0.389,
+      "rag_documentation": 0.556,
+      "refactoring": 0.133,
+      "repo_level_understanding": 0.095
+     },
+     "category_n": {
+      "code_explanation": 3,
+      "code_retrieval": 5,
+      "dependency_understanding": 3,
+      "bug_analysis": 3,
+      "rag_documentation": 3,
+      "refactoring": 3,
+      "repo_level_understanding": 3
+     },
+     "overall": 0.355,
+     "latency_mean_s": 27.8,
+     "latency_median_s": 20.77,
+     "approx_tokens_mean": 354.1,
+     "errors": 0,
+     "codegen_pass": "0/4"
+    }
+   },
+   "extra": {
+    "cloud": {
+     "category": {
+      "code_explanation": 1.0,
+      "code_retrieval": 0.838,
+      "dependency_understanding": 0.944,
+      "bug_analysis": 0.722,
+      "rag_documentation": 0.917,
+      "refactoring": 0.244,
+      "repo_level_understanding": 0.702
+     },
+     "category_n": {
+      "code_explanation": 3,
+      "code_retrieval": 5,
+      "dependency_understanding": 3,
+      "bug_analysis": 3,
+      "rag_documentation": 3,
+      "refactoring": 3,
+      "repo_level_understanding": 3
+     },
+     "overall": 0.773,
+     "latency_mean_s": 3.97,
+     "latency_median_s": 3.18,
+     "approx_tokens_mean": 318.6,
+     "errors": 0,
+     "codegen_pass": "0/4"
+    }
+   }
+  },
+  "fabricated_refs_local": {
+   "llama2": {
+    "answers": 19,
+    "answers_with_references": 18,
+    "references": 80,
+    "unsupported_references": 0,
+    "reference_rate": 0.0,
+    "answers_with_unsupported": 0,
+    "answer_rate": 0.0,
+    "by_kind": {},
+    "line_range_citations": 8,
+    "line_citations_on_real_definition": 6
+   },
+   "codellama:7b": {
+    "answers": 19,
+    "answers_with_references": 19,
+    "references": 82,
+    "unsupported_references": 2,
+    "reference_rate": 0.024,
+    "answers_with_unsupported": 1,
+    "answer_rate": 0.053,
+    "by_kind": {
+     "file": 2
+    },
+    "line_range_citations": 2,
+    "line_citations_on_real_definition": 2
+   },
+   "starcoder2:3b": {
+    "answers": 20,
+    "answers_with_references": 13,
+    "references": 60,
+    "unsupported_references": 11,
+    "reference_rate": 0.183,
+    "answers_with_unsupported": 5,
+    "answer_rate": 0.25,
+    "by_kind": {
+     "file": 5,
+     "symbol": 6
+    },
+    "line_range_citations": 0,
+    "line_citations_on_real_definition": 0
+   }
+  },
+  "fabricated_refs_deepseek": {
+   "answers": 20,
+   "answers_with_references": 20,
+   "references": 167,
+   "unsupported_references": 0,
+   "reference_rate": 0.0,
+   "answers_with_unsupported": 0,
+   "answer_rate": 0.0,
+   "by_kind": {},
+   "line_range_citations": 15,
+   "line_citations_on_real_definition": 7
+  },
+  "performance_local": {
+   "llama2": {
+    "answers": 26,
+    "latency_mean_s": 57.2,
+    "latency_median_s": 47.3,
+    "latency_p95_s": 116.1,
+    "tokens_mean": 220,
+    "tokens_per_s": 4.1,
+    "cpu_pct_mean": 40.8,
+    "mem_gib_mean": 2.14
+   },
+   "codellama:7b": {
+    "answers": 26,
+    "latency_mean_s": 56.9,
+    "latency_median_s": 49.9,
+    "latency_p95_s": 92.9,
+    "tokens_mean": 192,
+    "tokens_per_s": 3.54,
+    "cpu_pct_mean": 29.1,
+    "mem_gib_mean": 2.26
+   },
+   "starcoder2:3b": {
+    "answers": 27,
+    "latency_mean_s": 27.8,
+    "latency_median_s": 20.8,
+    "latency_p95_s": 58.0,
+    "tokens_mean": 354,
+    "tokens_per_s": 14.94,
+    "cpu_pct_mean": 24.7,
+    "mem_gib_mean": 0.69
+   }
+  },
+  "performance_deepseek": {
+   "answers": 27,
+   "latency_mean_s": 4.0,
+   "latency_median_s": 3.2,
+   "latency_p95_s": 8.1,
+   "tokens_mean": 319,
+   "tokens_per_s": 83.89,
+   "cpu_pct_mean": null,
+   "mem_gib_mean": null
+  },
+  "codegen_local_original": {
+   "llama2": {
+    "items": 4,
+    "raw_pass": 0,
+    "had_code": 4,
+    "parses": 4,
+    "collected": 2,
+    "all_tests_pass": 0,
+    "meaningful_pass": 0,
+    "tests_passed": 0,
+    "tests_failed": 6,
+    "outcomes": {
+     "passed": 0,
+     "assertion_failed": 2,
+     "error": 2,
+     "no_tests": 0,
+     "syntax": 0,
+     "no_code": 0
+    }
+   },
+   "codellama:7b": {
+    "items": 4,
+    "raw_pass": 0,
+    "had_code": 4,
+    "parses": 4,
+    "collected": 1,
+    "all_tests_pass": 1,
+    "meaningful_pass": 0,
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "outcomes": {
+     "passed": 1,
+     "assertion_failed": 0,
+     "error": 3,
+     "no_tests": 0,
+     "syntax": 0,
+     "no_code": 0
+    }
+   },
+   "starcoder2:3b": {
+    "items": 4,
+    "raw_pass": 0,
+    "had_code": 2,
+    "parses": 1,
+    "collected": 0,
+    "all_tests_pass": 0,
+    "meaningful_pass": 0,
+    "tests_passed": 0,
+    "tests_failed": 0,
+    "outcomes": {
+     "passed": 0,
+     "assertion_failed": 0,
+     "error": 1,
+     "no_tests": 0,
+     "syntax": 1,
+     "no_code": 2
+    }
+   }
+  },
+  "codegen_deepseek_original_prompt": {
+   "items": 4,
+   "raw_pass": 0,
+   "had_code": 4,
+   "parses": 4,
+   "collected": 1,
+   "all_tests_pass": 0,
+   "meaningful_pass": 0,
+   "tests_passed": 0,
+   "tests_failed": 1,
+   "outcomes": {
+    "passed": 0,
+    "assertion_failed": 1,
+    "error": 3,
+    "no_tests": 0,
+    "syntax": 0,
+    "no_code": 0
+   }
+  },
+  "codegen_deepseek_with_code_in_prompt": {
+   "items": 4,
+   "raw_pass": 0,
+   "had_code": 4,
+   "parses": 4,
+   "collected": 4,
+   "all_tests_pass": 3,
+   "meaningful_pass": 3,
+   "tests_passed": 7,
+   "tests_failed": 2,
+   "outcomes": {
+    "passed": 3,
+    "assertion_failed": 1,
+    "error": 0,
+    "no_tests": 0,
+    "syntax": 0,
+    "no_code": 0
+   }
+  }
+ },
+ "cost": {
+  "usage": {
+   "codeorigin_session": {
+    "requests": 133,
+    "tokens_in": 150014,
+    "tokens_out": 21884
+   },
+   "note": "requests excludes answers the guardrails refused before calling the model"
+  },
+  "price": {
+   "model": "deepseek-flash (the name deepseek-chat is served by it)",
+   "usd_per_million": {
+    "input_cache_miss_peak": 0.3,
+    "output_peak": 1.2
+   },
+   "off_peak": "half of the peak rates",
+   "source": "https://api-docs.deepseek.com/quick_start/pricing, read 2026-10-25"
+  },
+  "codeorigin_session_usd": 0.0713,
+  "changeguard_and_codegen_followup_usd_observed": "about 0.01 (balance 0.80 -> 0.79, shown to the cent)"
+ }
+}

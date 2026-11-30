@@ -1,0 +1,110 @@
+{
+  "local": {
+    "llama2": {
+      "category": {
+        "code_explanation": 0.5,
+        "code_retrieval": 0.714,
+        "dependency_understanding": 0.778,
+        "bug_analysis": 0.5,
+        "rag_documentation": 0.556,
+        "refactoring": 0.133,
+        "repo_level_understanding": 0.53
+      },
+      "category_n": {
+        "code_explanation": 3,
+        "code_retrieval": 5,
+        "dependency_understanding": 3,
+        "bug_analysis": 3,
+        "rag_documentation": 3,
+        "refactoring": 3,
+        "repo_level_understanding": 3
+      },
+      "overall": 0.546,
+      "latency_mean_s": 57.25,
+      "latency_median_s": 48.61,
+      "approx_tokens_mean": 211.9,
+      "errors": 1,
+      "codegen_pass": "0/4"
+    },
+    "codellama:7b": {
+      "category": {
+        "code_explanation": 0.417,
+        "code_retrieval": 0.838,
+        "dependency_understanding": 0.667,
+        "bug_analysis": 0.5,
+        "rag_documentation": 0.444,
+        "refactoring": 0.133,
+        "repo_level_understanding": 0.613
+      },
+      "category_n": {
+        "code_explanation": 3,
+        "code_retrieval": 5,
+        "dependency_understanding": 3,
+        "bug_analysis": 3,
+        "rag_documentation": 3,
+        "refactoring": 3,
+        "repo_level_understanding": 3
+      },
+      "overall": 0.544,
+      "latency_mean_s": 56.94,
+      "latency_median_s": 50.37,
+      "approx_tokens_mean": 185.2,
+      "errors": 1,
+      "codegen_pass": "0/4"
+    },
+    "starcoder2:3b": {
+      "category": {
+        "code_explanation": 0.411,
+        "code_retrieval": 0.514,
+        "dependency_understanding": 0.278,
+        "bug_analysis": 0.389,
+        "rag_documentation": 0.556,
+        "refactoring": 0.133,
+        "repo_level_understanding": 0.095
+      },
+      "category_n": {
+        "code_explanation": 3,
+        "code_retrieval": 5,
+        "dependency_understanding": 3,
+        "bug_analysis": 3,
+        "rag_documentation": 3,
+        "refactoring": 3,
+        "repo_level_understanding": 3
+      },
+      "overall": 0.355,
+      "latency_mean_s": 27.8,
+      "latency_median_s": 20.77,
+      "approx_tokens_mean": 354.1,
+      "errors": 0,
+      "codegen_pass": "0/4"
+    }
+  },
+  "extra": {
+    "cloud": {
+      "category": {
+        "code_explanation": 1.0,
+        "code_retrieval": 0.838,
+        "dependency_understanding": 0.944,
+        "bug_analysis": 0.722,
+        "rag_documentation": 0.917,
+        "refactoring": 0.244,
+        "repo_level_understanding": 0.702
+      },
+      "category_n": {
+        "code_explanation": 3,
+        "code_retrieval": 5,
+        "dependency_understanding": 3,
+        "bug_analysis": 3,
+        "rag_documentation": 3,
+        "refactoring": 3,
+        "repo_level_understanding": 3
+      },
+      "overall": 0.773,
+      "latency_mean_s": 3.97,
+      "latency_median_s": 3.18,
+      "approx_tokens_mean": 318.6,
+      "errors": 0,
+      "codegen_pass": "0/4"
+    }
+  }
+}

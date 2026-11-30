@@ -1,0 +1,411 @@
+{
+ "overall": [
+  {
+   "__name__": "codeorigin_eval_correctness_overall",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "no_context",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.186
+  },
+  {
+   "__name__": "codeorigin_eval_correctness_overall",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.357
+  },
+  {
+   "__name__": "codeorigin_eval_correctness_overall",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.871
+  },
+  {
+   "__name__": "codeorigin_eval_correctness_overall",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.911
+  }
+ ],
+ "quality": [
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "refusal_correct",
+   "mode": "no_context",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.857
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "hallucination_rate",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.0
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "unsupported_ratio",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.029
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "evidence_recall",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.143
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "evidence_precision",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.048
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "gold_cited",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.143
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "citation_validity",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.0
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "refusal_correct",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.971
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "hallucination_rate",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.065
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "unsupported_ratio",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.055
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "evidence_recall",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.696
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "evidence_precision",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.249
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "gold_cited",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.625
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "citation_validity",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.0
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "refusal_correct",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.0
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "hallucination_rate",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.071
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "unsupported_ratio",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.059
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "evidence_recall",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.0
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "evidence_precision",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.0
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "gold_cited",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.845
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "citation_validity",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.0
+  },
+  {
+   "__name__": "codeorigin_eval_quality",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "metric": "refusal_correct",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.0
+  }
+ ],
+ "latency": [
+  {
+   "__name__": "codeorigin_eval_latency_seconds",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "no_context",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 2.3048
+  },
+  {
+   "__name__": "codeorigin_eval_latency_seconds",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.5552
+  },
+  {
+   "__name__": "codeorigin_eval_latency_seconds",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.5633
+  },
+  {
+   "__name__": "codeorigin_eval_latency_seconds",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1.5443
+  }
+ ],
+ "tokens": [
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "in",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "no_context",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 86.943
+  },
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "out",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "no_context",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 253.429
+  },
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "in",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1481.629
+  },
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "out",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_only",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 97.371
+  },
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "in",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 1622.4
+  },
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "out",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "code_history",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 124.429
+  },
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "in",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 994.071
+  },
+  {
+   "__name__": "codeorigin_eval_tokens",
+   "direction": "out",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "mode": "oracle",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 123.893
+  }
+ ],
+ "history_effect": [
+  {
+   "__name__": "codeorigin_eval_history_effect",
+   "bound": "mean",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.75
+  },
+  {
+   "__name__": "codeorigin_eval_history_effect",
+   "bound": "low",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.542
+  },
+  {
+   "__name__": "codeorigin_eval_history_effect",
+   "bound": "high",
+   "instance": "codeorigin-eval:8205",
+   "job": "codeorigin-eval",
+   "model": "deepseek-flash",
+   "run": "10",
+   "v": 0.917
+  }
+ ]
+}

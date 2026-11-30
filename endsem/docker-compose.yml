@@ -1,0 +1,223 @@
+# ChangeGuard AI — full stack. `docker compose up --build` starts every
+# service; nothing needs to be started by hand. See DOCKER.md for the
+# rationale behind each choice below (health checks, GPU passthrough,
+# port numbering distinct from the sibling ProcureFlow stack so both can
+# run side by side on this machine).
+
+services:
+  changeguard-frontend:
+    build: ./frontend
+    container_name: changeguard-frontend
+    ports:
+      - "5174:5174"
+    depends_on:
+      - changeguard-gateway
+    environment:
+      - VITE_API_URL=http://localhost:8100
+
+  changeguard-gateway:
+    build: ./api-gateway
+    container_name: changeguard-gateway
+    ports:
+      - "8100:8000"
+    depends_on:
+      changeguard-orchestrator:
+        condition: service_started
+    environment:
+      - ORCHESTRATOR_URL=http://changeguard-orchestrator:8001
+      - GIT_SERVICE_URL=http://changeguard-git:8008
+      - DATA_SERVICE_URL=http://changeguard-data:8006
+      - RAG_SERVICE_URL=http://changeguard-rag:8003
+      - LLM_SERVICE_URL=http://changeguard-llm:8005
+      - CODE_ANALYSIS_URL=http://changeguard-code-analysis:8002
+      - EMBEDDING_SERVICE_URL=http://changeguard-embedding:8004
+      - TEST_GEN_URL=http://changeguard-test-gen:8007
+
+  changeguard-orchestrator:
+    build: ./orchestrator
+    container_name: changeguard-orchestrator
+    ports:
+      - "8101:8001"
+    environment:
+      - GIT_SERVICE_URL=http://changeguard-git:8008
+      - CODE_ANALYSIS_URL=http://changeguard-code-analysis:8002
+      - RAG_SERVICE_URL=http://changeguard-rag:8003
+      - LLM_SERVICE_URL=http://changeguard-llm:8005
+      - TEST_GEN_URL=http://changeguard-test-gen:8007
+      - DATA_SERVICE_URL=http://changeguard-data:8006
+
+  changeguard-code-analysis:
+    build: ./code-analysis-service
+    container_name: changeguard-code-analysis
+    ports:
+      - "8102:8002"
+    volumes:
+      - changeguard-repo-vol:/repo:ro
+    depends_on:
+      changeguard-git:
+        condition: service_healthy
+    environment:
+      - DEMO_REPO_PATH=/repo
+
+  changeguard-rag:
+    build: ./rag-service
+    container_name: changeguard-rag
+    ports:
+      - "8103:8003"
+    volumes:
+      - changeguard-repo-vol:/repo:ro
+    depends_on:
+      changeguard-embedding:
+        condition: service_healthy
+      changeguard-git:
+        condition: service_healthy
+    environment:
+      - EMBEDDING_SERVICE_URL=http://changeguard-embedding:8004
+      - DEMO_REPO_PATH=/repo
+      - REPO_NAME=changeguard-demo
+
+  changeguard-embedding:
+    build: ./embedding-service
+    container_name: changeguard-embedding
+    ports:
+      - "8104:8004"
+    depends_on:
+      changeguard-chromadb:
+        condition: service_healthy
+    environment:
+      - CHROMA_HOST=changeguard-chromadb
+      - CHROMA_PORT=8000
+      - EMBEDDING_MODEL=all-MiniLM-L6-v2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8004/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  changeguard-llm:
+    build: ./llm-service
+    container_name: changeguard-llm
+    ports:
+      - "8105:8005"
+    depends_on:
+      changeguard-ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=http://changeguard-ollama:11434
+      - MODEL_RISK_ANALYSIS=llama2
+      - MODEL_TEST_GENERATION=llama2
+      - MODEL_CODE_QA=llama2
+      - MODEL_CI_EXPLAIN=llama2
+      - MODEL_SUMMARY=llama2
+      # Optional cloud model for the Evaluation page's model comparison —
+      # unset in .env by default, so this resolves to empty strings and
+      # llm-service reports cloud_configured=false with zero extra config.
+      - CLOUD_PROVIDER=${CLOUD_PROVIDER:-openai}
+      - CLOUD_API_KEY=${CLOUD_API_KEY:-}
+      - CLOUD_MODEL_NAME=${CLOUD_MODEL_NAME:-gpt-4o-mini}
+      - CLOUD_API_BASE=${CLOUD_API_BASE:-}
+
+  changeguard-data:
+    build: ./data-service
+    container_name: changeguard-data
+    ports:
+      - "8106:8006"
+    volumes:
+      - changeguard-data-vol:/data
+    environment:
+      - DATA_DB_PATH=/data/changeguard.db
+
+  changeguard-test-gen:
+    build: ./test-generation-service
+    container_name: changeguard-test-gen
+    ports:
+      - "8107:8007"
+    environment:
+      - LLM_SERVICE_URL=http://changeguard-llm:8005
+
+  changeguard-git:
+    build: ./git-service
+    container_name: changeguard-git
+    ports:
+      - "8108:8008"
+    volumes:
+      # Shared named volume (not a bind mount) so a runtime POST
+      # /repo/configure clone is immediately visible to code-analysis and
+      # rag services too, without a rebuild or restart. Seeded from the
+      # read-only demo-repo bind mount below on first boot only — see the
+      # `command` override.
+      - changeguard-repo-vol:/repo
+      - ./demo-repo:/demo-repo-seed:ro
+    environment:
+      - DEMO_REPO_PATH=/repo
+      - DEMO_BASE_BRANCH=master
+      - RAG_SERVICE_URL=http://changeguard-rag:8003
+    # Seed the shared volume from the bundled demo-repo only if it's
+    # genuinely empty/first-run (no .git present yet) — this must never
+    # clobber a repo a user already configured via /repo/configure, so the
+    # check is a one-way "seed once" gate, not a sync.
+    command: >
+      sh -c "
+      if [ ! -d /repo/.git ]; then
+        echo 'changeguard-git: /repo is empty, seeding from bundled demo-repo';
+        cp -a /demo-repo-seed/. /repo/;
+      else
+        echo 'changeguard-git: /repo already initialized, skipping demo seed';
+      fi &&
+      exec uvicorn main:app --host 0.0.0.0 --port 8008
+      "
+    healthcheck:
+      # /health only starts responding once the command chain above (seed
+      # -> exec uvicorn) reaches uvicorn, so a passing healthcheck is proof
+      # seeding has already completed — which is what the dependent
+      # code-analysis/rag services below wait on.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8008/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  changeguard-chromadb:
+    image: chromadb/chroma:latest
+    container_name: changeguard-chromadb
+    ports:
+      - "8110:8000"
+    volumes:
+      - changeguard-chroma-vol:/chroma/chroma
+    healthcheck:
+      # The chromadb/chroma image has no python/curl/wget on PATH, so a
+      # plain TCP-reachability check via bash's /dev/tcp is what's
+      # actually available (same finding as the sibling ProcureFlow stack).
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  changeguard-ollama:
+    image: ollama/ollama:latest
+    container_name: changeguard-ollama
+    # GPU passthrough, same RTX 3060 setup as the sibling ProcureFlow stack.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      # Reuses the model blobs already pulled by the native Windows Ollama
+      # install so llama2 doesn't need re-downloading.
+      - C:/Users/ASUS/.ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  changeguard-chroma-vol:
+  changeguard-data-vol:
+  changeguard-repo-vol:

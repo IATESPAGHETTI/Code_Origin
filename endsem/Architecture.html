@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ChangeGuard AI — Architecture</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131826; --panel2:#0f1420; --line:#2a3348;
+    --text:#e7ecf7; --muted:#8b95ad; --accent:#5aa9ff; --accent2:#7ee0c3;
+    --warn:#ffb454; --danger:#ff6b81; --purple:#b98bff;
+    --glow: 0 0 18px rgba(90,169,255,.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:radial-gradient(ellipse at 50% -10%, #182036 0%, var(--bg) 55%);
+    color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden;}
+  header{padding:22px 32px 6px;text-align:center;}
+  header h1{margin:0;font-size:26px;letter-spacing:.5px;font-weight:700;
+    background:linear-gradient(90deg,#8fc4ff,#a9e6d3);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  header p{margin:6px 0 0;color:var(--muted);font-size:13.5px;}
+
+  .controls{display:flex;gap:10px;justify-content:center;align-items:center;padding:14px 0 4px;flex-wrap:wrap;}
+  button{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 18px;border-radius:8px;
+    font-size:13.5px;cursor:pointer;font-weight:600;transition:.15s;}
+  button:hover{border-color:var(--accent);box-shadow:var(--glow);}
+  button.primary{background:linear-gradient(90deg,#2d6fd6,#1f9e83);border:none;}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13.5px;}
+
+  #stepLabel{text-align:center;min-height:44px;padding:6px 20px 0;color:var(--accent2);font-size:14.5px;font-weight:600;}
+  #stepDetail{text-align:center;color:var(--muted);font-size:12.5px;padding:2px 20px 10px;min-height:18px;}
+
+  .stage{position:relative;width:1180px;max-width:100%;margin:0 auto;padding:10px 10px 40px;}
+  svg{width:100%;height:auto;display:block;overflow:visible;}
+
+  .node{fill:var(--panel);stroke:var(--line);stroke-width:1.5;rx:10;transition:stroke .25s, filter .25s, fill .25s;}
+  .node.active{stroke:var(--accent);filter:drop-shadow(0 0 10px rgba(90,169,255,.65));}
+  .node.done{stroke:var(--accent2);}
+  .nodegrp text{fill:var(--text);font-family:inherit;pointer-events:none;}
+  .label-title{font-size:12.5px;font-weight:700;}
+  .label-sub{font-size:9.5px;fill:var(--muted);}
+  .badge{fill:var(--panel2);stroke:var(--line);stroke-width:1;}
+  .badge text{font-size:8.5px;fill:var(--muted);font-weight:600;}
+
+  .edge{stroke:var(--line);stroke-width:1.6;fill:none;}
+  .edge.lit{stroke:var(--accent);stroke-width:2.2;}
+  .dot{fill:var(--accent2);filter:drop-shadow(0 0 6px rgba(126,224,195,.9));}
+
+  .grp-infra rect.node{stroke-dasharray:4 3;}
+
+  .legend{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding:6px 0 26px;color:var(--muted);font-size:12px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block;}
+
+  footer{text-align:center;color:var(--muted);font-size:11.5px;padding:6px 0 30px;opacity:.7;}
+
+  .pulse{animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ChangeGuard AI — Service Architecture</h1>
+  <p>Docker-composed multi-service pipeline · click <b>Play</b> to watch a PR analysis flow through every service</p>
+</header>
+
+<div class="controls">
+  <button class="primary" id="playBtn">▶ Play full demo</button>
+  <button id="stepBtn">Step ›</button>
+  <button id="resetBtn">⟲ Reset</button>
+  <select id="speed">
+    <option value="1600">Normal speed</option>
+    <option value="900">Fast</option>
+    <option value="2600">Slow (explain)</option>
+  </select>
+</div>
+
+<div id="stepLabel">Ready — click Play to start the analyze pipeline</div>
+<div id="stepDetail">&nbsp;</div>
+
+<div class="stage">
+  <svg id="svgRoot" viewBox="0 0 1180 620" xmlns="http://www.w3.org/2000/svg">
+    <!-- ===================== EDGES (drawn first, under nodes) ===================== -->
+    <g id="edges" stroke-linecap="round">
+      <!-- frontend -> gateway -->
+      <path class="edge" id="e-fe-gw" d="M170,60 L170,120"/>
+      <!-- gateway -> orchestrator -->
+      <path class="edge" id="e-gw-orch" d="M170,160 L170,215"/>
+      <!-- orchestrator -> git -->
+      <path class="edge" id="e-orch-git" d="M140,255 C90,290 60,320 60,360"/>
+      <!-- orchestrator -> code-analysis -->
+      <path class="edge" id="e-orch-ca" d="M170,255 L170,360"/>
+      <!-- orchestrator -> rag -->
+      <path class="edge" id="e-orch-rag" d="M200,255 C300,300 340,320 340,360"/>
+      <!-- orchestrator -> llm -->
+      <path class="edge" id="e-orch-llm" d="M215,240 C520,260 640,300 640,360"/>
+      <!-- orchestrator -> test-gen -->
+      <path class="edge" id="e-orch-tg" d="M215,225 C700,240 900,300 900,360"/>
+      <!-- orchestrator -> data -->
+      <path class="edge" id="e-orch-data" d="M215,215 C900,180 1080,260 1080,360"/>
+      <!-- git -> code-analysis (repo vol share) -->
+      <path class="edge" id="e-git-ca" d="M100,395 L135,395"/>
+      <!-- git -> rag (repo vol share) -->
+      <path class="edge" id="e-git-rag" d="M100,410 C220,440 300,420 320,400"/>
+      <!-- rag -> embedding -->
+      <path class="edge" id="e-rag-emb" d="M340,430 L340,480"/>
+      <!-- embedding -> chromadb -->
+      <path class="edge" id="e-emb-chroma" d="M340,520 L340,565"/>
+      <!-- llm -> ollama -->
+      <path class="edge" id="e-llm-ollama" d="M640,430 L640,480"/>
+      <!-- test-gen -> llm -->
+      <path class="edge" id="e-tg-llm" d="M865,395 C760,395 720,395 685,395"/>
+      <!-- git -> ci run loop -->
+      <path class="edge" id="e-git-ci" d="M35,395 C10,395 10,440 35,440"/>
+    </g>
+
+    <!-- ===================== TRAVELING DOT ===================== -->
+    <circle id="travelDot" class="dot" r="5" opacity="0"/>
+
+    <!-- ===================== NODES ===================== -->
+    <g id="nodes" font-family="Segoe UI, sans-serif">
+
+      <!-- Frontend -->
+      <g class="nodegrp" data-id="fe" transform="translate(80,20)">
+        <rect class="node" width="180" height="40" rx="10"/>
+        <text class="label-title" x="14" y="18">🖥 Frontend</text>
+        <text class="label-sub" x="14" y="31">React · :5174</text>
+      </g>
+
+      <!-- Gateway -->
+      <g class="nodegrp" data-id="gw" transform="translate(80,120)">
+        <rect class="node" width="180" height="40" rx="10"/>
+        <text class="label-title" x="14" y="18">🚪 API Gateway</text>
+        <text class="label-sub" x="14" y="31">Routes requests · :8100</text>
+      </g>
+
+      <!-- Orchestrator -->
+      <g class="nodegrp" data-id="orch" transform="translate(60,215)">
+        <rect class="node" width="220" height="42" rx="10" fill="#152036"/>
+        <text class="label-title" x="14" y="18">🧭 Orchestrator</text>
+        <text class="label-sub" x="14" y="33">Coordinates the whole pipeline · :8101</text>
+      </g>
+
+      <!-- Git service -->
+      <g class="nodegrp" data-id="git" transform="translate(10,360)">
+        <rect class="node" width="150" height="70" rx="10"/>
+        <text class="label-title" x="12" y="20">🌿 git-service</text>
+        <text class="label-sub" x="12" y="34">Diffs · PRs · CI runs</text>
+        <text class="label-sub" x="12" y="46">:8108</text>
+        <g class="badge" transform="translate(10,52)"><rect width="130" height="14" rx="4"/><text x="8" y="10">demo / custom mode</text></g>
+      </g>
+
+      <!-- Code analysis -->
+      <g class="nodegrp" data-id="ca" transform="translate(135,360)">
+        <rect class="node" width="150" height="70" rx="10"/>
+        <text class="label-title" x="12" y="20">📊 code-analysis</text>
+        <text class="label-sub" x="12" y="34">Risk scoring</text>
+        <text class="label-sub" x="12" y="46">:8102</text>
+      </g>
+
+      <!-- RAG -->
+      <g class="nodegrp" data-id="rag" transform="translate(265,360)">
+        <rect class="node" width="150" height="70" rx="10"/>
+        <text class="label-title" x="12" y="20">🔎 rag-service</text>
+        <text class="label-sub" x="12" y="34">Retrieval · chunking</text>
+        <text class="label-sub" x="12" y="46">:8103</text>
+      </g>
+
+      <!-- Embedding -->
+      <g class="nodegrp grp-infra" data-id="emb" transform="translate(265,480)">
+        <rect class="node" width="150" height="40" rx="10"/>
+        <text class="label-title" x="12" y="18">🧬 embedding-svc</text>
+        <text class="label-sub" x="12" y="31">MiniLM-L6-v2 · :8104</text>
+      </g>
+
+      <!-- ChromaDB -->
+      <g class="nodegrp grp-infra" data-id="chroma" transform="translate(265,565)">
+        <rect class="node" width="150" height="40" rx="10" fill="#101a14"/>
+        <text class="label-title" x="12" y="18">🗄 ChromaDB</text>
+        <text class="label-sub" x="12" y="31">Vector store · :8110</text>
+      </g>
+
+      <!-- LLM service -->
+      <g class="nodegrp" data-id="llm" transform="translate(565,360)">
+        <rect class="node" width="150" height="70" rx="10"/>
+        <text class="label-title" x="12" y="20">🧠 llm-service</text>
+        <text class="label-sub" x="12" y="34">Risk / tests / CI explain</text>
+        <text class="label-sub" x="12" y="46">:8105</text>
+      </g>
+
+      <!-- Ollama -->
+      <g class="nodegrp grp-infra" data-id="ollama" transform="translate(565,480)">
+        <rect class="node" width="150" height="40" rx="10" fill="#1a1420"/>
+        <text class="label-title" x="12" y="18">🦙 Ollama (llama2)</text>
+        <text class="label-sub" x="12" y="31">GPU · RTX 3060 · :11434</text>
+      </g>
+
+      <!-- Test gen -->
+      <g class="nodegrp" data-id="tg" transform="translate(825,360)">
+        <rect class="node" width="150" height="70" rx="10"/>
+        <text class="label-title" x="12" y="20">🧪 test-gen</text>
+        <text class="label-sub" x="12" y="34">Candidate tests</text>
+        <text class="label-sub" x="12" y="46">:8107</text>
+      </g>
+
+      <!-- Data service -->
+      <g class="nodegrp" data-id="data" transform="translate(1005,360)">
+        <rect class="node" width="150" height="70" rx="10"/>
+        <text class="label-title" x="12" y="20">💾 data-service</text>
+        <text class="label-sub" x="12" y="34">SQLite persistence</text>
+        <text class="label-sub" x="12" y="46">:8106</text>
+      </g>
+
+      <!-- CI run label bubble -->
+      <g class="nodegrp" data-id="ci" transform="translate(-90,415)" opacity="0.001">
+        <rect class="node" width="120" height="50" rx="10" fill="#1a1320"/>
+        <text class="label-title" x="10" y="18" font-size="11">▶ pytest</text>
+        <text class="label-sub" x="10" y="32">real subprocess</text>
+        <text class="label-sub" x="10" y="44">against PR branch</text>
+      </g>
+
+    </g>
+  </svg>
+</div>
+
+<div class="legend">
+  <span><i class="sw" style="background:var(--accent)"></i> active service</span>
+  <span><i class="sw" style="background:var(--accent2)"></i> completed step</span>
+  <span><i class="sw" style="background:var(--line)"></i> idle</span>
+  <span>┅┅ dashed border = supporting infra (DB / model runtime)</span>
+</div>
+
+<footer>ChangeGuard AI · docker-compose stack · 10 services · generated for class walkthrough</footer>
+
+<script>
+const steps = [
+  {node:'fe',  edge:null,          label:'1. Developer clicks "Analyze" on PR #142', detail:'Frontend sends the request to the API Gateway.'},
+  {node:'gw',  edge:'e-fe-gw',     label:'2. API Gateway receives the request', detail:'Single entrypoint (:8100) — routes it to the Orchestrator.'},
+  {node:'orch',edge:'e-gw-orch',   label:'3. Orchestrator takes over', detail:'Coordinates every downstream service in order — nothing else drives the pipeline.'},
+  {node:'git', edge:'e-orch-git',  label:'4. git-service computes the diff', detail:'git diff --numstat via GitPython against the demo-repo (or a live-cloned GitHub repo in custom mode).'},
+  {node:'ca',  edge:'e-orch-ca',   label:'5. code-analysis scores the risk', detail:'Reads the diff via the shared repo volume — file count, size, auth-keyword hits, missing test coverage.'},
+  {node:'rag', edge:'e-orch-rag',  label:'6. rag-service retrieves relevant context', detail:'Finds related source chunks for the changed files.'},
+  {node:'emb', edge:'e-rag-emb',   label:'6a. embedding-service embeds the query', detail:'all-MiniLM-L6-v2 turns text into vectors.'},
+  {node:'chroma',edge:'e-emb-chroma',label:'6b. ChromaDB returns nearest chunks', detail:'Vector similarity search over the indexed repo.'},
+  {node:'llm', edge:'e-orch-llm',  label:'7. llm-service explains the risk', detail:'Ollama/llama2 generates a grounded, cited explanation — not a black-box score.'},
+  {node:'ollama',edge:'e-llm-ollama',label:'7a. Ollama runs llama2 locally', detail:'GPU-accelerated inference (RTX 3060 passthrough).'},
+  {node:'tg',  edge:'e-orch-tg',   label:'8. test-gen drafts regression tests', detail:'Asks llm-service for candidate test code covering the gap (e.g. expired-token case).'},
+  {node:'git', edge:'e-git-ci',    label:'9. "Run CI" → git-service executes pytest', detail:'A real subprocess run against the PR branch — genuine pass/fail, not fabricated.', extra:'ci'},
+  {node:'llm', edge:'e-tg-llm',    label:'10. On failure, llm-service explains why', detail:'Reads the captured stdout/stderr and produces a plain-English explanation.'},
+  {node:'data',edge:'e-orch-data', label:'11. data-service persists the result', detail:'Analysis, generated tests, and CI outcome saved to SQLite for later retrieval.'},
+];
+
+const svg = document.getElementById('svgRoot');
+const dot = document.getElementById('travelDot');
+const stepLabel = document.getElementById('stepLabel');
+const stepDetail = document.getElementById('stepDetail');
+let idx = -1;
+let playing = false;
+let timer = null;
+
+function nodeCenter(id){
+  const g = svg.querySelector('.nodegrp[data-id="'+id+'"]');
+  const rect = g.querySelector('rect');
+  const t = g.getAttribute('transform');
+  const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(t);
+  const x = parseFloat(m[1]) + parseFloat(rect.getAttribute('width'))/2;
+  const y = parseFloat(m[2]) + parseFloat(rect.getAttribute('height'))/2;
+  return {x,y};
+}
+
+function clearActive(){
+  document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));
+}
+
+function animateDotAlong(pathId, done){
+  const path = document.getElementById(pathId);
+  if(!path){ done(); return; }
+  path.classList.add('lit');
+  const len = path.getTotalLength();
+  dot.setAttribute('opacity','1');
+  const dur = 550;
+  const start = performance.now();
+  function frame(now){
+    const t = Math.min(1, (now-start)/dur);
+    const p = path.getPointAtLength(t*len);
+    dot.setAttribute('cx', p.x);
+    dot.setAttribute('cy', p.y);
+    if(t<1){ requestAnimationFrame(frame); } else { dot.setAttribute('opacity','0'); done(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+function showCI(show){
+  const g = svg.querySelector('.nodegrp[data-id="ci"]');
+  g.style.transition = 'opacity .3s, transform .3s';
+  g.setAttribute('opacity', show ? '1' : '0.001');
+}
+
+function runStep(i){
+  const s = steps[i];
+  clearActive();
+  stepLabel.textContent = s.label;
+  stepDetail.textContent = s.detail;
+  if(s.extra==='ci') showCI(true);
+
+  const finish = () => {
+    const g = svg.querySelector('.nodegrp[data-id="'+s.node+'"]');
+    g.querySelector('rect').classList.add('active');
+  };
+
+  if(s.edge){
+    animateDotAlong(s.edge, finish);
+  } else {
+    finish();
+  }
+}
+
+function markDone(i){
+  const s = steps[i];
+  const g = svg.querySelector('.nodegrp[data-id="'+s.node+'"]');
+  const r = g.querySelector('rect');
+  r.classList.remove('active');
+  r.classList.add('done');
+  if(s.edge){ document.getElementById(s.edge).classList.remove('lit'); }
+}
+
+function step(){
+  if(idx>=0) markDone(idx);
+  idx++;
+  if(idx>=steps.length){
+    stepLabel.textContent = '✅ Pipeline complete — result stored, PR analysis ready for review';
+    stepDetail.textContent = 'Click Reset to run it again.';
+    playing=false;
+    document.getElementById('stepBtn').disabled = true;
+    document.getElementById('playBtn').disabled = true;
+    return;
+  }
+  runStep(idx);
+}
+
+document.getElementById('stepBtn').addEventListener('click', ()=>{ if(!playing) step(); });
+
+document.getElementById('playBtn').addEventListener('click', ()=>{
+  if(playing) return;
+  playing = true;
+  const speed = parseInt(document.getElementById('speed').value,10);
+  function loop(){
+    step();
+    if(idx < steps.length){
+      timer = setTimeout(loop, speed);
+    } else {
+      playing = false;
+    }
+  }
+  loop();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  clearTimeout(timer);
+  playing = false;
+  idx = -1;
+  document.querySelectorAll('.node').forEach(n=>{n.classList.remove('active');n.classList.remove('done');});
+  document.querySelectorAll('.edge').forEach(e=>e.classList.remove('lit'));
+  showCI(false);
+  dot.setAttribute('opacity','0');
+  stepLabel.textContent = 'Ready — click Play to start the analyze pipeline';
+  stepDetail.innerHTML = '&nbsp;';
+  document.getElementById('stepBtn').disabled = false;
+  document.getElementById('playBtn').disabled = false;
+});
+
+document.querySelectorAll('.nodegrp rect.node').forEach(r=>{
+  r.style.cursor='default';
+});
+</script>
+</body>
+</html>

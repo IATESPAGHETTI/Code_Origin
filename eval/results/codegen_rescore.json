@@ -1,0 +1,219 @@
+{
+  "summary": {
+    "llama2": {
+      "items": 4,
+      "raw_pass": 0,
+      "had_code": 4,
+      "parses": 4,
+      "collected": 2,
+      "all_tests_pass": 0,
+      "meaningful_pass": 0,
+      "tests_passed": 0,
+      "tests_failed": 6,
+      "outcomes": {
+        "passed": 0,
+        "assertion_failed": 2,
+        "error": 2,
+        "no_tests": 0,
+        "syntax": 0,
+        "no_code": 0
+      }
+    },
+    "codellama:7b": {
+      "items": 4,
+      "raw_pass": 0,
+      "had_code": 4,
+      "parses": 4,
+      "collected": 1,
+      "all_tests_pass": 1,
+      "meaningful_pass": 0,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "outcomes": {
+        "passed": 1,
+        "assertion_failed": 0,
+        "error": 3,
+        "no_tests": 0,
+        "syntax": 0,
+        "no_code": 0
+      }
+    },
+    "starcoder2:3b": {
+      "items": 4,
+      "raw_pass": 0,
+      "had_code": 2,
+      "parses": 1,
+      "collected": 0,
+      "all_tests_pass": 0,
+      "meaningful_pass": 0,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "outcomes": {
+        "passed": 0,
+        "assertion_failed": 0,
+        "error": 1,
+        "no_tests": 0,
+        "syntax": 1,
+        "no_code": 2
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "Q18",
+      "model": "llama2",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 1224,
+      "vacuous_pass": false,
+      "outcome": "assertion_failed",
+      "passed": 0,
+      "failed": 3,
+      "errors": 0,
+      "detail": "3 failed in 0.27s"
+    },
+    {
+      "id": "Q18",
+      "model": "codellama:7b",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 631,
+      "vacuous_pass": true,
+      "outcome": "passed",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "detail": "1 passed in 0.02s"
+    },
+    {
+      "id": "Q18",
+      "model": "starcoder2:3b",
+      "extraction": "none",
+      "raw_run_passed": false,
+      "reply_chars": 175,
+      "vacuous_pass": false,
+      "outcome": "no_code",
+      "passed": 0,
+      "failed": 0,
+      "errors": 0,
+      "detail": "no Python found in the reply"
+    },
+    {
+      "id": "Q19",
+      "model": "llama2",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 1994,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 2,
+      "detail": "2 errors in 0.02s"
+    },
+    {
+      "id": "Q19",
+      "model": "codellama:7b",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 938,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "detail": "1 error in 0.35s"
+    },
+    {
+      "id": "Q19",
+      "model": "starcoder2:3b",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 2190,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "detail": "1 error in 0.36s"
+    },
+    {
+      "id": "Q20",
+      "model": "llama2",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 1278,
+      "vacuous_pass": false,
+      "outcome": "assertion_failed",
+      "passed": 0,
+      "failed": 3,
+      "errors": 0,
+      "detail": "3 failed in 0.38s"
+    },
+    {
+      "id": "Q20",
+      "model": "codellama:7b",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 986,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "detail": "1 warning, 1 error in 0.99s"
+    },
+    {
+      "id": "Q20",
+      "model": "starcoder2:3b",
+      "extraction": "none",
+      "raw_run_passed": false,
+      "reply_chars": 457,
+      "vacuous_pass": false,
+      "outcome": "no_code",
+      "passed": 0,
+      "failed": 0,
+      "errors": 0,
+      "detail": "no Python found in the reply"
+    },
+    {
+      "id": "Q21",
+      "model": "llama2",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 1894,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 4,
+      "detail": "4 errors in 0.02s"
+    },
+    {
+      "id": "Q21",
+      "model": "codellama:7b",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 575,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "detail": "1 error in 0.39s"
+    },
+    {
+      "id": "Q21",
+      "model": "starcoder2:3b",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 1861,
+      "vacuous_pass": false,
+      "outcome": "syntax",
+      "passed": 0,
+      "failed": 0,
+      "errors": 0,
+      "detail": "extracted code does not parse"
+    }
+  ]
+}

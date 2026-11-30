@@ -1,0 +1,77 @@
+{
+  "summary": {
+    "cloud": {
+      "items": 4,
+      "raw_pass": 0,
+      "had_code": 4,
+      "parses": 4,
+      "collected": 1,
+      "all_tests_pass": 0,
+      "meaningful_pass": 0,
+      "tests_passed": 0,
+      "tests_failed": 1,
+      "outcomes": {
+        "passed": 0,
+        "assertion_failed": 1,
+        "error": 3,
+        "no_tests": 0,
+        "syntax": 0,
+        "no_code": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "Q18",
+      "model": "cloud",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 885,
+      "vacuous_pass": false,
+      "outcome": "assertion_failed",
+      "passed": 0,
+      "failed": 1,
+      "errors": 0,
+      "detail": "1 failed in 0.25s"
+    },
+    {
+      "id": "Q19",
+      "model": "cloud",
+      "extraction": "salvaged",
+      "raw_run_passed": false,
+      "reply_chars": 1966,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "detail": "1 error in 0.34s"
+    },
+    {
+      "id": "Q20",
+      "model": "cloud",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 946,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "detail": "1 error in 0.33s"
+    },
+    {
+      "id": "Q21",
+      "model": "cloud",
+      "extraction": "fenced",
+      "raw_run_passed": false,
+      "reply_chars": 1621,
+      "vacuous_pass": false,
+      "outcome": "error",
+      "passed": 0,
+      "failed": 0,
+      "errors": 1,
+      "detail": "1 error in 0.33s"
+    }
+  ]
+}

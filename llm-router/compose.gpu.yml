@@ -1,0 +1,16 @@
+# Optional: run CodeOrigin's indexing on the NVIDIA GPU. up.ps1 adds this file when a GPU is present
+# (set RAG_GPU=false to stay on the processor).
+services:
+  rag:
+    image: codeorigin/rag:dev-sentence-gpu
+    build:
+      context: ${LLM_ROUTER_DIR:?run llm-router/up.ps1 or up.sh}/rag-gpu
+    mem_limit: 2g
+    memswap_limit: 2g
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

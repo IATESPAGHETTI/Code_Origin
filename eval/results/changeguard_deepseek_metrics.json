@@ -1,0 +1,50 @@
+{
+  "hallucination": {
+    "cloud": {
+      "answers": 20,
+      "answers_with_references": 20,
+      "references": 167,
+      "unsupported_references": 0,
+      "reference_rate": 0.0,
+      "answers_with_unsupported": 0,
+      "answer_rate": 0.0,
+      "by_kind": {},
+      "line_range_citations": 15,
+      "line_citations_on_real_definition": 7
+    }
+  },
+  "by_category": {
+    "bug_analysis": {
+      "cloud": 0.0
+    },
+    "code_explanation": {
+      "cloud": 0.0
+    },
+    "code_retrieval": {
+      "cloud": 0.0
+    },
+    "dependency_understanding": {
+      "cloud": 0.0
+    },
+    "rag_documentation": {
+      "cloud": 0.0
+    },
+    "repo_level_understanding": {
+      "cloud": 0.0
+    }
+  },
+  "performance": {
+    "cloud": {
+      "answers": 27,
+      "latency_mean_s": 4.0,
+      "latency_median_s": 3.2,
+      "latency_p95_s": 8.1,
+      "tokens_mean": 319,
+      "tokens_per_s": 83.89,
+      "cpu_pct_mean": null,
+      "mem_gib_mean": null
+    }
+  },
+  "examples": [],
+  "method": "references checked against endsem/demo-repo; lower bound on hallucination"
+}

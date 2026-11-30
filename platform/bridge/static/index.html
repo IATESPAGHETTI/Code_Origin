@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Control Room</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1b1f27; --muted: #667085; --line: #e3e6eb; --accent: #3b5bdb; --accent-ink: #ffffff;
+    --low: #1f9d55; --medium: #b98a00; --high: #d96b10; --critical: #d6372c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1218; --card: #171b23; --ink: #e8ebf0; --muted: #8a93a3; --line: #262c37; --accent: #7c93ff; --accent-ink: #0f1218; --medium: #e6b422; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  code { font-size: 12px; background: color-mix(in srgb, var(--muted) 14%, transparent); padding: 1px 5px; border-radius: 5px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+  header { border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 5; }
+  .bar { display: flex; align-items: center; gap: 14px; padding: 12px 0; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; margin-right: auto; }
+  .repo-form { display: flex; gap: 6px; flex: 1 1 320px; max-width: 520px; }
+  input, textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+  .repo-form input { flex: 1; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 7px 13px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.ok { color: var(--low); border-color: var(--low); } button.bad { color: var(--critical); border-color: var(--critical); }
+  .health { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .LOW, .up, .approved { color: var(--low); } .MEDIUM { color: var(--medium); } .HIGH { color: var(--high); }
+  .CRITICAL, .down, .changes_requested { color: var(--critical); } .pending, .none { color: var(--muted); } .busy { color: var(--accent); }
+  nav { display: flex; gap: 4px; }
+  nav button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 9px 14px; color: var(--muted); }
+  nav button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); } .dot.on { background: var(--low); animation: pulse 1.6s infinite; } .dot.off { background: var(--critical); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  main { padding: 18px 0 40px; }
+  .grid3 { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); }
+  .split { display: grid; gap: 14px; grid-template-columns: 330px 1fr; }
+  @media (max-width: 860px) { .grid3, .split { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  h3 { font-size: 16px; margin: 0 0 4px; }
+  .item { padding: 8px 0; border-top: 1px solid var(--line); } .item:first-of-type { border-top: 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .trunc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .pr { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 10px 4px; }
+  .pr:first-of-type { border-top: 0; } .pr.sel { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .scroll { max-height: 340px; overflow: auto; }
+  .ev { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); animation: in .5s ease; } .ev:first-child { border-top: 0; }
+  @keyframes in { from { background: color-mix(in srgb, var(--accent) 20%, transparent); } }
+  .empty { color: var(--muted); } .err { color: var(--critical); }
+  pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 6px 0; }
+  .answer { white-space: pre-wrap; margin: 8px 0; }
+  .qa { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  textarea { width: 100%; min-height: 76px; resize: vertical; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 9px; font-size: 14px; max-width: 90vw; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <h1>PR Control Room</h1>
+      <form class="repo-form" id="repoForm">
+        <input id="repoInput" placeholder="GitHub repo: owner/name or URL" aria-label="Repository" autocomplete="off">
+        <button class="primary" id="repoBtn">Set repo</button>
+      </form>
+      <div class="health" id="health"></div>
+      <span class="live"><span id="dot" class="dot"></span><span id="conn">connecting</span></span>
+    </div>
+    <nav id="tabs">
+      <button data-tab="overview" class="on">Overview</button>
+      <button data-tab="prs">Pull requests</button>
+      <button data-tab="ask">Ask</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-overview">
+    <div class="row" style="margin-bottom:12px"><span class="sub">Active repo:</span> <b id="activeRepo">none selected</b></div>
+    <div class="grid3">
+      <div class="card"><h2>Latest commits</h2><div id="commits" class="empty">Pick a repo above.</div></div>
+      <div class="card"><h2>Open pull requests on GitHub</h2><div id="ghPrs" class="empty">Pick a repo above.</div></div>
+      <div class="card"><h2>Live activity</h2><div id="feed" class="scroll"><div class="empty">Waiting for activity...</div></div></div>
+    </div>
+  </section>
+
+  <section id="tab-prs" hidden>
+    <div class="split">
+      <div class="card"><h2>Pull requests</h2><div id="prList"></div></div>
+      <div class="card" id="prDetail"><div class="empty">Select a pull request.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-ask" hidden>
+    <div class="card">
+      <h2>Ask about the repository history</h2>
+      <div class="row" style="margin-bottom:8px"><select id="askRepo" aria-label="Repository"></select><span class="sub">Answers cite commits, issues and PRs.</span></div>
+      <textarea id="askQ" placeholder="Why was ... changed? Who introduced ...?" maxlength="1000"></textarea>
+      <div class="row" style="margin-top:8px"><button class="primary" id="askBtn">Ask</button><span class="sub" id="askNote"></span></div>
+      <div id="qaList"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ago = (t) => {
+  const ts = typeof t === "string" ? Date.parse(t) / 1000 : t;
+  const s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+  return s < 10 ? "just now" : s < 60 ? s + "s ago" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : Math.floor(s / 86400) + "d ago";
+};
+const api = async (path, opts) => {
+  const r = await fetch(path, opts);
+  if (!r.ok) { let d = r.statusText; try { d = (await r.json()).detail || d; } catch (_) {} throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  return r.json();
+};
+const post = (path, body) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+const toast = (m) => { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.id); toast.id = setTimeout(() => (t.hidden = true), 4500); };
+const actor = () => "web";
+
+const state = { prs: new Map(), selected: null, repo: null, repos: null, busy: new Set() };
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  for (const t of ["overview", "prs", "ask"]) $("tab-" + t).hidden = t !== b.dataset.tab;
+}));
+
+/* ---------- health + repo ---------- */
+function renderHealth(services) {
+  $("health").innerHTML = Object.entries(services || {}).map(([k, ok]) => `<span class="pill ${ok ? "up" : "down"}">${esc(k)}</span>`).join("");
+}
+function repoFromState(r) {
+  if (r.active && r.active.repo) return r.active.repo;
+  const cg = r.changeguard;
+  if (cg && cg.mode !== "demo" && cg.owner && cg.repo) return cg.owner + "/" + cg.repo;
+  const ready = (r.codeorigin || []).find((x) => x.status === "ready");
+  return ready ? ready.id.replace("__", "/") : null;
+}
+async function loadRepos() {
+  try {
+    const r = await api("/repos");
+    state.repos = r;
+    const repo = repoFromState(r);
+    if (repo !== state.repo) { state.repo = repo; loadActivity(); }
+    $("activeRepo").textContent = repo || "none selected";
+    const ready = (r.codeorigin || []).filter((x) => x.status === "ready");
+    const sel = $("askRepo"), cur = sel.value;
+    sel.innerHTML = ready.length ? ready.map((x) => `<option value="${esc(x.id)}">${esc(x.id.replace("__", "/"))}</option>`).join("")
+      : '<option value="">No indexed repository yet</option>';
+    if (cur && ready.some((x) => x.id === cur)) sel.value = cur;
+    else if (state.repo) { const id = state.repo.replace("/", "__").toLowerCase(); if (ready.some((x) => x.id === id)) sel.value = id; }
+    const pending = (r.codeorigin || []).filter((x) => x.status && x.status !== "ready");
+    $("askNote").textContent = pending.length ? "Indexing: " + pending.map((x) => x.id.replace("__", "/") + " (" + x.status + ")").join(", ") : "";
+  } catch (e) { /* bridge restarting; next poll retries */ }
+}
+$("repoForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = $("repoInput").value.trim();
+  if (!v) return;
+  $("repoBtn").disabled = true;
+  try {
+    const r = await post("/repo/select", { repo: v, actor: actor() });
+    toast(r.errors.length ? "Problems: " + r.errors.join("; ") : "Active repo set to " + r.repo + ". Indexing started.");
+    $("repoInput").value = "";
+    await loadRepos(); await refreshState();
+  } catch (err) { toast("Could not set repo: " + err.message); }
+  $("repoBtn").disabled = false;
+});
+
+/* ---------- overview: commits + GitHub PRs ---------- */
+async function loadActivity() {
+  if (!state.repo) return;
+  try {
+    const d = await api("/repo/activity?repo=" + encodeURIComponent(state.repo));
+    $("commits").className = ""; $("ghPrs").className = "";
+    $("commits").innerHTML = d.commits.map((c) => `<div class="item"><a class="trunc" href="${esc(c.url)}" target="_blank" rel="noreferrer" title="${esc(c.message)}">${esc(c.message)}</a>
+      <div class="sub"><code>${esc(c.sha)}</code> ${esc(c.author)} &middot; ${ago(c.date)}</div></div>`).join("") || '<div class="empty">No commits.</div>';
+    $("ghPrs").innerHTML = d.pulls.map((p) => `<div class="item"><a class="trunc" href="${esc(p.url)}" target="_blank" rel="noreferrer" title="${esc(p.title)}">#${p.number} ${esc(p.title)}</a>
+      <div class="sub">${esc(p.author)}${p.draft ? " &middot; draft" : ""} &middot; updated ${ago(p.updated)}</div></div>`).join("") || '<div class="empty">No open PRs.</div>';
+  } catch (e) { $("commits").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* ---------- PR list + detail ---------- */
+function renderPrList() {
+  const rows = [...state.prs.values()].map((p) => {
+    const st = state.busy.has(String(p.id)) ? '<span class="pill busy">analyzing...</span>'
+      : p.decision ? `<span class="pill ${esc(p.decision)}">${esc(p.decision.replace("_", " "))}</span>` : '<span class="pill pending">pending</span>';
+    return `<button class="pr ${state.selected === String(p.id) ? "sel" : ""}" data-id="${esc(p.id)}">
+      <div class="trunc">#${esc(p.id)} ${esc(p.title || "")}</div>
+      <div class="row" style="margin-top:4px">${p.risk ? `<span class="pill ${esc(p.risk)}">${esc(p.risk)}</span>` : ""}${st}<span class="sub">${esc(p.author || "")}</span></div></button>`;
+  });
+  $("prList").innerHTML = rows.join("") || '<div class="empty">No pull requests for this repo.</div>';
+  $("prList").querySelectorAll(".pr").forEach((b) => b.addEventListener("click", () => selectPr(b.dataset.id)));
+}
+async function selectPr(id) {
+  state.selected = String(id); renderPrList();
+  $("prDetail").innerHTML = '<div class="empty">Loading...</div>';
+  try { renderDetail(await api("/pr/" + encodeURIComponent(id) + "/report/latest")); }
+  catch (_) { renderDetail(null); }
+}
+function renderDetail(rep) {
+  const id = state.selected, p = state.prs.get(id) || { id };
+  const busy = state.busy.has(id);
+  let h = `<h3>#${esc(id)} ${esc((rep && rep.title) || p.title || "")}</h3><div class="sub">${esc(p.author || "")}${p.branch ? " &middot; " + esc(p.branch) : ""}</div>`;
+  h += `<div class="row" style="margin:12px 0"><button class="primary" id="bRun" ${busy ? "disabled" : ""}>${busy ? "Analyzing..." : rep ? "Re-run analysis" : "Run analysis"}</button>
+    <button class="ok" id="bApprove">Approve</button><button class="bad" id="bChanges">Request changes</button><button id="bTests">Generate tests</button>
+    <button disabled title="Merge to GitHub is not wired up yet">Merge</button></div>`;
+  if (p.decision) h += `<div class="sub">Decision: <span class="pill ${esc(p.decision)}">${esc(p.decision.replace("_", " "))}</span> by ${esc(p.actor || "?")}</div>`;
+  if (!rep) h += '<div class="empty" style="margin-top:10px">No analysis yet. A run takes a few minutes on the local model.</div>';
+  else {
+    const a = rep.analysis || {};
+    h += `<div class="row" style="margin-top:10px"><span class="pill ${esc(rep.risk)}">${esc(rep.risk)}</span><span class="sub">${a.changed_files ?? "?"} files &middot; ${a.total_lines_changed ?? "?"} lines &middot; generated ${rep.generated_at ? ago(rep.generated_at) : ""}</span></div>`;
+    if (a.reasons && a.reasons.length) h += "<h2 style='margin-top:14px'>Why this rating</h2><ul>" + a.reasons.map((r) => `<li>${esc(r)}</li>`).join("") + "</ul>";
+    h += `<h2 style="margin-top:14px">Explanation</h2><div class="answer">${esc(rep.explanation)}</div>`;
+    if ((rep.evidence || []).length) h += "<h2>Evidence</h2>" + rep.evidence.map((x) => `<div class="sub"><code>${esc(x.file)}</code> ${esc(x.line_range || "")}</div>`).join("");
+    if ((rep.history || []).length) h += "<h2 style='margin-top:14px'>History of changed files</h2>" + rep.history.map((x) =>
+      `<div class="item"><b>${esc(x.file)}</b><div class="answer">${x.available ? esc(x.answer) : '<span class="empty">unavailable: ' + esc(x.error || "") + "</span>"}</div></div>`).join("");
+    else if (rep.history_note) h += `<div class="sub" style="margin-top:10px">${esc(rep.history_note)}</div>`;
+  }
+  h += '<div id="testsOut"></div>';
+  $("prDetail").innerHTML = h;
+  $("bRun").onclick = () => runAnalysis(id);
+  $("bApprove").onclick = () => decide(id, "approved");
+  $("bChanges").onclick = () => decide(id, "changes_requested");
+  $("bTests").onclick = () => genTests(id);
+}
+async function runAnalysis(id) {
+  state.busy.add(id); renderPrList(); if (state.selected === id) renderDetail(null);
+  try { const rep = await post("/pr/" + encodeURIComponent(id) + "/report"); if (state.selected === id) renderDetail(rep); }
+  catch (e) { toast("Analysis failed: " + e.message); }
+  state.busy.delete(id); await refreshState(); if (state.selected === id) selectPr(id);
+}
+async function decide(id, decision) {
+  try { await post("/pr/" + encodeURIComponent(id) + "/decision", { decision, actor: actor() }); toast(decision === "approved" ? "Approved #" + id : "Changes requested on #" + id); }
+  catch (e) { toast("Failed: " + e.message); }
+}
+async function genTests(id) {
+  $("testsOut").innerHTML = '<div class="empty" style="margin-top:12px">Generating tests...</div>';
+  try { const d = await post("/pr/" + encodeURIComponent(id) + "/tests"); const body = d.tests || d.generated_tests || d;
+    $("testsOut").innerHTML = "<h2 style='margin-top:14px'>Generated tests</h2><pre>" + esc(typeof body === "string" ? body : JSON.stringify(body, null, 2)) + "</pre>"; }
+  catch (e) { $("testsOut").innerHTML = `<div class="err" style="margin-top:12px">${esc(e.message)}</div>`; }
+}
+
+/* ---------- ask ---------- */
+$("askBtn").addEventListener("click", async () => {
+  const q = $("askQ").value.trim(), repo = $("askRepo").value;
+  if (q.length < 3) return;
+  const box = document.createElement("div"); box.className = "qa";
+  box.innerHTML = `<b>${esc(q)}</b><div class="empty">Thinking... (local model, can take a minute)</div>`;
+  $("qaList").prepend(box); $("askBtn").disabled = true;
+  try {
+    const d = await post("/why", { question: q, repo, actor: actor() });
+    const src = [], seen = new Set();
+    (d.citations && d.citations.length ? d.citations : d.sources || []).forEach((c) => { if (!seen.has(c.ref)) { seen.add(c.ref); src.push(c); } });
+    box.innerHTML = `<b>${esc(q)}</b>${d.refused ? '<div class="pill HIGH" style="display:inline-block;margin-left:8px">refused</div>' : ""}<div class="answer">${esc(d.answer)}</div>` +
+      (src.length ? '<div class="sub">Sources: ' + src.slice(0, 8).map((c) => c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noreferrer"><code>${esc(c.ref)}</code></a>` : `<code>${esc(c.ref)}</code>`).join(" ") + "</div>" : "");
+    $("askQ").value = "";
+  } catch (e) { box.innerHTML = `<b>${esc(q)}</b><div class="err">${esc(e.message)}</div>`; }
+  $("askBtn").disabled = false;
+});
+
+/* ---------- live feed ---------- */
+const LABEL = {
+  report_started: (e) => `Analysis started for PR #${e.pr_id}`,
+  report: (e) => `Report ready for PR #${e.pr_id} (risk ${e.data.risk || "?"})`,
+  tests: (e) => `Tests requested for PR #${e.pr_id}`,
+  ci: (e) => `CI run requested for PR #${e.pr_id}`,
+  question: (e) => `${e.actor} asked: ${(e.data.q || "").slice(0, 70)}`,
+  repo_selecting: (e) => `${e.actor} is switching repo to ${e.data.repo}`,
+  repo_selected: (e) => `Active repo is now ${e.data.repo}`,
+  decision: (e) => `${e.actor} ${e.data.decision === "approved" ? "approved" : "requested changes on"} PR #${e.pr_id}`,
+};
+function addEvent(e) {
+  if (e.pr_id) {
+    const p = state.prs.get(String(e.pr_id)) || { id: e.pr_id };
+    if (e.kind === "report_started") state.busy.add(String(e.pr_id));
+    if (e.kind === "report") { state.busy.delete(String(e.pr_id)); p.risk = e.data.risk; }
+    if (e.kind === "decision") { p.decision = e.data.decision; p.actor = e.actor; }
+    state.prs.set(String(e.pr_id), p); renderPrList();
+    if (state.selected === String(e.pr_id) && e.kind === "decision") selectPr(e.pr_id);
+  }
+  if (e.kind === "repo_selected") { loadRepos(); refreshState(); }
+  const feed = $("feed");
+  if (feed.querySelector(".empty")) feed.innerHTML = "";
+  const div = document.createElement("div"); div.className = "ev";
+  div.innerHTML = `<span>${esc((LABEL[e.kind] || (() => e.kind))(e))}</span><span class="sub">${ago(e.ts)}</span>`;
+  feed.prepend(div);
+}
+async function refreshState() {
+  try {
+    const s = await api("/dashboard/state");
+    renderHealth(s.services);
+    const fresh = new Map();
+    for (const p of s.prs) fresh.set(String(p.id), { ...(state.prs.get(String(p.id)) || {}), ...p });
+    state.prs = fresh; renderPrList();
+    return s.last_event_id;
+  } catch (_) { return 0; }
+}
+async function start() {
+  const hist = await api("/events?limit=15").catch(() => []);
+  const last = await refreshState();
+  await loadRepos();
+  hist.reverse().forEach(addEvent);
+  const es = new EventSource("/events/stream?after=" + last);
+  es.onopen = () => { $("dot").className = "dot on"; $("conn").textContent = "live"; };
+  es.onerror = () => { $("dot").className = "dot off"; $("conn").textContent = "reconnecting"; };
+  es.onmessage = (m) => addEvent(JSON.parse(m.data));
+  setInterval(refreshState, 15000);
+  setInterval(loadRepos, 20000);
+  setInterval(loadActivity, 30000);
+}
+start();
+</script>
+</body>
+</html>

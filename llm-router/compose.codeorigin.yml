@@ -1,0 +1,26 @@
+# Same router, plugged into CodeOrigin's own stack (project "codeorigin") instead of the platform stack.
+# Used for the DeepSeek comparison run; start it with llm-router/up-codeorigin.sh.
+services:
+  llm-router:
+    build:
+      context: ${LLM_ROUTER_DIR:?run llm-router/up-codeorigin.sh}
+    container_name: platform-llm-router
+    restart: unless-stopped
+    volumes: [llm-router-data:/data]
+    ports: ["127.0.0.1:8400:8400"]
+    environment:
+      OLLAMA_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_API_BASE: ${DEEPSEEK_API_BASE:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      LLM_PROVIDER: local
+    networks: [codeorigin]
+    mem_limit: 128m
+    cpus: 1
+
+  llm:
+    environment:
+      OLLAMA_HOST: http://llm-router:8400
+
+volumes:
+  llm-router-data:

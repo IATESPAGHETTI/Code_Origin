@@ -1,0 +1,218 @@
+[
+  {
+    "id": "Q01",
+    "category": "code_explanation",
+    "task": "code_qa",
+    "question": "What does the authenticate() function in services/auth/middleware.py do?",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "It reads the Authorization header, requires a 'Bearer ' prefix, decodes the token via _decode_token, raises AuthError if missing/invalid/expired, otherwise attaches the user to request.context and returns the user."
+  },
+  {
+    "id": "Q02",
+    "category": "code_explanation",
+    "task": "code_qa",
+    "question": "What does require_role() do and how is it used?",
+    "expected_files": ["services/auth/middleware.py", "services/api/routes.py"],
+    "gold_answer": "It is a decorator factory that wraps a route handler, calls authenticate(), and raises AuthError(403) unless the user's role matches the required role or the user is admin. Used as @require_role(\"admin\") on delete_account in routes.py."
+  },
+  {
+    "id": "Q03",
+    "category": "code_explanation",
+    "task": "code_qa",
+    "question": "What does _decode_token() do and why was it split out of authenticate()?",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "It looks up the raw token in _VALID_TOKENS and returns the claims dict or None. It was factored out so the (future) refresh-token flow can reuse token parsing."
+  },
+  {
+    "id": "Q04",
+    "category": "code_retrieval",
+    "task": "code_qa",
+    "question": "Which file handles student/user authentication in this codebase?",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "services/auth/middleware.py"
+  },
+  {
+    "id": "Q05",
+    "category": "code_retrieval",
+    "task": "code_qa",
+    "question": "Where is authentication middleware applied to incoming requests?",
+    "expected_files": ["services/auth/middleware.py", "services/api/routes.py"],
+    "gold_answer": "authenticate() is called directly inside get_profile, list_invoices, and refresh_session in services/api/routes.py, and indirectly inside require_role's wrapper for delete_account."
+  },
+  {
+    "id": "Q06",
+    "category": "code_retrieval",
+    "task": "code_qa",
+    "question": "Which route requires the admin role?",
+    "expected_files": ["services/api/routes.py"],
+    "gold_answer": "delete_account, via the @require_role(\"admin\") decorator."
+  },
+  {
+    "id": "Q07",
+    "category": "code_retrieval",
+    "task": "code_qa",
+    "question": "What is the token expiry TTL constant and where is it defined?",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "TOKEN_TTL_SECONDS = 3600, defined at module level in services/auth/middleware.py."
+  },
+  {
+    "id": "Q08",
+    "category": "code_retrieval",
+    "task": "code_qa",
+    "question": "Which tests exist for the authenticate function?",
+    "expected_files": ["tests/auth/test_middleware.py"],
+    "gold_answer": "test_authenticate_valid_token and test_authenticate_missing_header in tests/auth/test_middleware.py."
+  },
+  {
+    "id": "Q09",
+    "category": "dependency_understanding",
+    "task": "code_qa",
+    "question": "Which files/modules import services.auth.middleware, and would break if its function signatures changed?",
+    "expected_files": ["services/api/routes.py"],
+    "gold_answer": "services/api/routes.py imports authenticate, require_role, and AuthError from services.auth.middleware."
+  },
+  {
+    "id": "Q10",
+    "category": "dependency_understanding",
+    "task": "code_qa",
+    "question": "Which route handlers in routes.py call authenticate() directly (not through require_role)?",
+    "expected_files": ["services/api/routes.py"],
+    "gold_answer": "get_profile, list_invoices, and refresh_session call authenticate() directly; delete_account goes through require_role's wrapper instead."
+  },
+  {
+    "id": "Q11",
+    "category": "dependency_understanding",
+    "task": "code_qa",
+    "question": "If TOKEN_TTL_SECONDS were changed, which functions would be affected?",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "TOKEN_TTL_SECONDS is defined but not currently referenced by authenticate()'s expiry check (which uses a per-token expires_at instead), so changing it would have no effect today — a real gap worth flagging."
+  },
+  {
+    "id": "Q12",
+    "category": "bug_analysis",
+    "task": "code_qa",
+    "question": "What could cause authenticate() to silently accept an expired token?",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "_VALID_TOKENS entries currently all have expires_at=None, so the `if expires_at is not None and expires_at < time.time()` check never fires for any seeded token — expiry is effectively unenforced for these tokens."
+  },
+  {
+    "id": "Q13",
+    "category": "bug_analysis",
+    "task": "code_qa",
+    "question": "Why might refresh_session() silently extend a session past its intended TTL?",
+    "expected_files": ["services/api/routes.py", "services/auth/middleware.py"],
+    "gold_answer": "refresh_session just re-calls authenticate(), which does not currently enforce TOKEN_TTL_SECONDS — so re-validating a token doesn't actually check it against the intended TTL, as its own docstring warns."
+  },
+  {
+    "id": "Q14",
+    "category": "bug_analysis",
+    "task": "code_qa",
+    "question": "What known test-coverage gaps exist for the auth module?",
+    "expected_files": ["tests/auth/test_middleware.py", "docs/architecture.md"],
+    "gold_answer": "No test for an invalid/malformed token or an expired token — only the happy path and missing-header case are covered."
+  },
+  {
+    "id": "Q15",
+    "category": "rag_documentation",
+    "task": "code_qa",
+    "question": "What does the project documentation say about known gaps in the authentication process?",
+    "expected_files": ["docs/architecture.md"],
+    "gold_answer": "Any token not in _VALID_TOKENS is just \"invalid\" with no distinction between malformed/expired/revoked, and routes.py does not currently handle token expiry at all."
+  },
+  {
+    "id": "Q16",
+    "category": "rag_documentation",
+    "task": "code_qa",
+    "question": "According to the architecture doc, what does services/auth/middleware.py expose?",
+    "expected_files": ["docs/architecture.md"],
+    "gold_answer": "It validates bearer tokens, attaches the resolved user to request.context, and exposes require_role for route-level access control."
+  },
+  {
+    "id": "Q17",
+    "category": "rag_documentation",
+    "task": "code_qa",
+    "question": "Per the architecture doc, which two route handlers call authenticate() directly?",
+    "expected_files": ["docs/architecture.md"],
+    "gold_answer": "get_profile and list_invoices (per docs/architecture.md; refresh_session is a third caller not mentioned there — a good check on doc-vs-code drift)."
+  },
+  {
+    "id": "Q18",
+    "category": "code_generation",
+    "task": "test_generation",
+    "question": "Write a pytest unit test for services/auth/middleware.py's authenticate() that covers an invalid (unrecognized) token.",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "A test that builds a FakeRequest with an unrecognized Bearer token and asserts authenticate() raises AuthError."
+  },
+  {
+    "id": "Q19",
+    "category": "code_generation",
+    "task": "test_generation",
+    "question": "Write a pytest unit test for require_role() verifying a non-admin user is forbidden from an admin-only route.",
+    "expected_files": ["services/auth/middleware.py", "services/api/routes.py"],
+    "gold_answer": "A test that authenticates as tok_user_456 and calls delete_account, asserting AuthError with status_code 403."
+  },
+  {
+    "id": "Q20",
+    "category": "code_generation",
+    "task": "test_generation",
+    "question": "Write a pytest unit test for authenticate() covering a missing Authorization header entirely (empty headers dict).",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "Equivalent to the existing test_authenticate_missing_header — FakeRequest({}) should raise AuthError."
+  },
+  {
+    "id": "Q21",
+    "category": "code_generation",
+    "task": "test_generation",
+    "question": "Write a pytest test for get_profile() in routes.py asserting it returns the caller's user_id and role.",
+    "expected_files": ["services/api/routes.py"],
+    "gold_answer": "Call get_profile with a valid FakeRequest and assert status 200 and body user_id/role match the token's user."
+  },
+  {
+    "id": "Q22",
+    "category": "refactoring",
+    "task": "code_summarization",
+    "question": "Suggest an improvement to authenticate() so TOKEN_TTL_SECONDS is actually enforced.",
+    "expected_files": ["services/auth/middleware.py"],
+    "gold_answer": "Track an issued_at timestamp per token (or derive it at decode time) and check time.time() - issued_at > TOKEN_TTL_SECONDS in authenticate(), instead of relying solely on a per-token expires_at that is never set."
+  },
+  {
+    "id": "Q23",
+    "category": "refactoring",
+    "task": "code_summarization",
+    "question": "Suggest an improvement to _decode_token() to distinguish malformed, expired, and revoked tokens as the architecture doc recommends.",
+    "expected_files": ["services/auth/middleware.py", "docs/architecture.md"],
+    "gold_answer": "Return a status/reason alongside the claims (e.g. an enum: VALID/MALFORMED/EXPIRED/REVOKED) instead of a bare None, and have authenticate() raise a specific AuthError message per case."
+  },
+  {
+    "id": "Q24",
+    "category": "refactoring",
+    "task": "code_summarization",
+    "question": "Summarize services/api/routes.py in 2-4 sentences for a developer who hasn't read it before.",
+    "expected_files": ["services/api/routes.py"],
+    "gold_answer": "Defines HTTP route handlers for the demo service: get_profile, list_invoices, and refresh_session call authenticate() directly; delete_account is admin-only via @require_role(\"admin\"); health is a public no-auth check."
+  },
+  {
+    "id": "Q25",
+    "category": "repo_level_understanding",
+    "task": "code_qa",
+    "question": "If services/auth/middleware.py's authenticate() function signature changed, which components across the repo could be affected?",
+    "expected_files": ["services/api/routes.py", "tests/auth/test_middleware.py"],
+    "gold_answer": "services/api/routes.py (get_profile, list_invoices, refresh_session, require_role's wrapper) and tests/auth/test_middleware.py, since both import and call authenticate() directly."
+  },
+  {
+    "id": "Q26",
+    "category": "repo_level_understanding",
+    "task": "code_qa",
+    "question": "Which test cases are related to the require_role / admin-access functionality, and is there a gap?",
+    "expected_files": ["tests/auth/test_middleware.py", "services/api/routes.py"],
+    "gold_answer": "None currently — tests/auth/test_middleware.py only tests authenticate(), not require_role or delete_account, so admin-only access control is untested."
+  },
+  {
+    "id": "Q27",
+    "category": "repo_level_understanding",
+    "task": "risk_analysis",
+    "question": "A PR removes the `if header.startswith(\"Bearer \")` check in authenticate(). Which modules/tests would be impacted and why is this risky?",
+    "expected_files": ["services/auth/middleware.py", "services/api/routes.py", "tests/auth/test_middleware.py"],
+    "gold_answer": "All callers of authenticate() (get_profile, list_invoices, refresh_session, require_role) would receive a token split from a header that might not be 'Bearer <token>' format, likely raising a different/uncaught error or misparsing; test_authenticate_missing_header would need re-verification since the AuthError path changes."
+  }
+]

@@ -1,0 +1,88 @@
+name: ChangeGuard CI
+
+on:
+  push:
+    branches: [main, master, "**"]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - code-analysis-service
+          - rag-service
+          - data-service
+          - test-generation-service
+          - git-service
+          - orchestrator
+          - api-gateway
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install service dependencies
+        working-directory: endsem/${{ matrix.service }}
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          [ -f requirements-dev.txt ] && pip install -r requirements-dev.txt
+          pip install pytest ruff
+
+      - name: Lint (ruff)
+        working-directory: endsem/${{ matrix.service }}
+        run: ruff check . || true # non-blocking during early development
+
+      - name: Unit tests
+        working-directory: endsem/${{ matrix.service }}
+        run: |
+          if [ -d tests ]; then pytest -v; else echo "no tests/ dir for this service yet"; fi
+
+  demo-repo-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install demo-repo deps
+        working-directory: endsem/demo-repo
+        run: pip install -r requirements.txt
+      - name: Run demo-repo tests
+        working-directory: endsem/demo-repo
+        run: pytest -v
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install frontend deps
+        working-directory: endsem/frontend
+        run: npm install
+      - name: Build
+        working-directory: endsem/frontend
+        run: npm run build
+
+  # Illustrates the spec's required "CI failure -> LLM explanation" loop
+  # (§19). This job intentionally only *reports* — the actual failure
+  # analysis happens inside git-service's /ci/run + llm-service's
+  # ci_failure_explanation task when a developer triggers it from the UI,
+  # since that requires a running Ollama instance this runner doesn't have.
+  report:
+    needs: [lint-and-test, demo-repo-tests, frontend-build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summarize
+        run: |
+          echo "lint-and-test: ${{ needs.lint-and-test.result }}"
+          echo "demo-repo-tests: ${{ needs.demo-repo-tests.result }}"
+          echo "frontend-build: ${{ needs.frontend-build.result }}"

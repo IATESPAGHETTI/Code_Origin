@@ -1,0 +1,134 @@
+# Extra compose file that plugs the router into the running platform stack (project "platform").
+# Do not run it alone; use up.ps1 / up.sh, which add it after platform/docker-compose*.yml.
+#   - adds the llm-router container (reads DEEPSEEK_* from llm-router/.env)
+#   - points ChangeGuard's llm service and CodeOrigin's llm service at the router instead of Ollama
+services:
+  llm-router:
+    build:
+      context: ${LLM_ROUTER_DIR:?run llm-router/up.ps1 or up.sh}
+    container_name: platform-llm-router
+    restart: unless-stopped
+    volumes: [llm-router-data:/data]
+    ports: ["127.0.0.1:8400:8400"]
+    environment:
+      OLLAMA_URL: http://changeguard-ollama:11434
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_API_BASE: ${DEEPSEEK_API_BASE:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      # Telemetry: one OpenTelemetry span per model call. Goes to Jaeger below, and also to Langfuse when both keys are set.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4318}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+    networks: [default, codeorigin]
+    mem_limit: 192m
+    cpus: 1
+
+  # OpenTelemetry trace viewer (http://localhost:16686). Traces are kept in memory, so they reset on restart.
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: platform-jaeger
+    restart: unless-stopped
+    environment: { COLLECTOR_OTLP_ENABLED: "true", MEMORY_MAX_TRACES: "5000" }
+    ports: ["127.0.0.1:16686:16686"]
+    mem_limit: 256m
+    cpus: 0.5
+
+  # Metrics history (http://localhost:9095) and dashboards (http://localhost:3005, view without login). Configured in monitoring/.
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: platform-prometheus
+    restart: unless-stopped
+    ports: ["127.0.0.1:9095:9090"]
+    volumes:
+      - ${LLM_ROUTER_DIR}/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ${LLM_ROUTER_DIR}/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    networks: [default, codeorigin]
+    mem_limit: 256m
+    cpus: 0.5
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: platform-grafana
+    restart: unless-stopped
+    ports: ["127.0.0.1:3005:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # view-only, and only reachable from this computer
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"           # so the built-in admin account cannot be used at all
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/llm-router.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ${LLM_ROUTER_DIR}/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ${LLM_ROUTER_DIR}/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks: [default]
+    mem_limit: 256m
+    cpus: 0.5
+
+  # Read-only feed for the dashboard: live commit graph, CI/CD summaries with failure reasons, live telemetry (insights/).
+  insights:
+    build:
+      context: ${INSIGHTS_DIR:?run llm-router/up.ps1 or up.sh}
+    container_name: platform-insights
+    restart: unless-stopped
+    ports: ["127.0.0.1:8500:8500"]
+    environment:
+      GITHUB_READ_TOKEN: ${GITHUB_READ_TOKEN:-${GITHUB_TOKEN:-${GITHUB_WRITE_TOKEN:-}}}   # 'Actions: Read' lets it show why a CI job failed
+      INSIGHTS_REPOS: ${INSIGHTS_REPOS:-${GITHUB_SYNC_REPOS:-}}
+      BRIDGE_URL: http://bridge:8300
+      ROUTER_URL: http://llm-router:8400
+      CHANGEGUARD_URL: http://changeguard-gateway:8000
+      CODEORIGIN_URL: http://codeorigin-gateway:8200
+    networks: [default, codeorigin]
+    mem_limit: 160m
+    cpus: 0.5
+
+  # Mirrors Discord's Approve / Request changes / Generate tests clicks onto GitHub (github-sync/).
+  # Writes only to repos in GITHUB_SYNC_REPOS (github-sync/.env); with none set it just watches.
+  github-sync:
+    build:
+      context: ${GITHUB_SYNC_DIR:?run llm-router/up.ps1 or up.sh}
+    container_name: platform-github-sync
+    restart: unless-stopped
+    volumes: [github-sync-data:/data]
+    environment:
+      BRIDGE_URL: http://bridge:8300
+      DATA_URL: http://changeguard-data:8006
+      CHANGEGUARD_URL: http://changeguard-gateway:8000   # the repo keeper puts ChangeGuard back on the active repo after a restart
+      KEEP_ACTIVE_REPO: ${KEEP_ACTIVE_REPO:-true}
+      CHANGEGUARD_GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_WRITE_TOKEN: ${GITHUB_WRITE_TOKEN:-}
+      GITHUB_SYNC_REPOS: ${GITHUB_SYNC_REPOS:-}
+      GITHUB_AUTO_MERGE: ${GITHUB_AUTO_MERGE:-false}
+      GITHUB_SYNC_DRY_RUN: ${GITHUB_SYNC_DRY_RUN:-false}
+    mem_limit: 128m
+    cpus: 0.5
+
+  # Same bot as platform/discord-bot, built from discord-bot/ here: Generate-tests replies as one
+  # code block per file with a compiles tick (platform/ itself is left untouched).
+  discord-bot:
+    build:
+      context: ${DISCORD_BOT_DIR:?run llm-router/up.ps1 or up.sh}
+
+  # CodeOrigin's search service was killed by its 640 MB limit while indexing; every "use this repository" re-indexes.
+  rag:
+    mem_limit: 1280m
+    memswap_limit: 1280m
+
+  changeguard-llm:
+    environment:
+      OLLAMA_HOST: http://llm-router:8400
+
+  llm:
+    environment:
+      OLLAMA_HOST: http://llm-router:8400
+
+volumes:
+  llm-router-data:
+  prometheus-data:
+  github-sync-data:

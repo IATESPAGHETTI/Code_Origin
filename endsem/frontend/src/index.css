@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tailwind's text-* utilities are all rem-based, so scaling the root
+   font-size with viewport width scales the whole UI's type (and anything
+   sized in rem/em) instead of every screen being stuck at the same fixed
+   px size regardless of how much room is actually available. */
+html {
+  font-size: clamp(15px, 0.55vw + 13px, 19px);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif;
+  background: #eef0ea;
+  color: #111214;
+}
+
+/* Soft blurred color blobs behind the glass UI, Apple-wallpaper style. */
+.bg-blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.55;
+}
+
+.blob-lime {
+  width: 40rem;
+  height: 40rem;
+  top: -10rem;
+  left: -8rem;
+  background: radial-gradient(circle, #d9f26a, transparent 70%);
+}
+
+.blob-sky {
+  width: 34rem;
+  height: 34rem;
+  top: 10rem;
+  right: -10rem;
+  background: radial-gradient(circle, #a5c9ff, transparent 70%);
+}
+
+.blob-peach {
+  width: 32rem;
+  height: 32rem;
+  bottom: -12rem;
+  left: 20%;
+  background: radial-gradient(circle, #ffd0b0, transparent 70%);
+}
+
+/* ---- Glass surface utilities ---- */
+.glass {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 32px rgba(20, 20, 20, 0.08);
+}
+
+.glass-solidish {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 32px rgba(20, 20, 20, 0.1);
+}
+
+.glass-dark {
+  background: rgba(17, 18, 20, 0.72);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  color: #F3F4F1;
+}
+
+.glass-lime {
+  background: rgba(217, 242, 106, 0.4);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(199, 225, 79, 0.65);
+}
+
+/* `.card` / `bg-surface` / `bg-surface2` are used throughout the existing
+   pages — give them the glass treatment instead of touching every callsite. */
+.card {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 32px rgba(20, 20, 20, 0.08);
+  border-radius: 1rem;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s var(--ease-apple);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 999px;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
