@@ -41,6 +41,7 @@ REFUSALS = Counter("codeorigin_refusals_total", "Refused questions", ["type"])
 
 GITHUB_SOURCE = re.compile(r"^(?:https://github\.com/)?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?(?:\.git)?/?$")
 MAX_QUESTION = 1000
+STARTED = time.monotonic()
 
 
 def cfg():
@@ -158,6 +159,12 @@ class AskIn(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/api/version")
+def version():
+    """Which build is running and for how long, for the status page and bug reports."""
+    return {"service": "codeorigin-gateway", "version": app.version, "uptime_seconds": int(time.monotonic() - STARTED)}
 
 
 @app.get("/metrics")
