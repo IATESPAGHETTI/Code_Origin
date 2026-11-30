@@ -40,7 +40,7 @@ TOKENS = Counter("codeorigin_llm_tokens_total", "LLM tokens", ["direction", "mod
 REFUSALS = Counter("codeorigin_refusals_total", "Refused questions", ["type"])
 
 GITHUB_SOURCE = re.compile(r"^(?:https://github\.com/)?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?(?:\.git)?/?$")
-MAX_QUESTION = 1000
+MAX_QUESTION = 2000  # long questions that quote code were being rejected
 
 
 def cfg():
