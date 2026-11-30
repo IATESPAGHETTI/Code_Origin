@@ -47,6 +47,13 @@ def test_health_and_request_id_header(gw):
     assert client.get("/health").headers["x-request-id"]
 
 
+def test_version_reports_build_and_uptime(gw):
+    client, fake = gw
+    body = client.get("/api/version").json()
+    assert body["version"] == main.app.version and body["uptime_seconds"] >= 0
+    assert not fake.calls  # answered by the gateway itself
+
+
 def test_request_id_is_forwarded_downstream(gw):
     client, fake = gw
     client.get("/api/repos", headers={"x-request-id": "trace-1"})
